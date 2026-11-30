@@ -1,0 +1,75 @@
+{
+  "id": "p2-kaveri-agro",
+  "split": "practice",
+  "asset": "Kaveri Agro Foods Ltd (Mysuru)",
+  "expected_stage": "SMA-2",
+  "expected_signals": [
+    {
+      "label": "Overdue repayment",
+      "any_of": [
+        "days past due",
+        "overdue"
+      ]
+    },
+    {
+      "label": "Auditor red flag",
+      "any_of": [
+        "going concern",
+        "qualified opinion",
+        "emphasis of matter",
+        "auditor resigned"
+      ]
+    },
+    {
+      "label": "Related party diversion",
+      "any_of": [
+        "related party",
+        "group company",
+        "diversion"
+      ]
+    },
+    {
+      "label": "Key manager exit",
+      "any_of": [
+        "resigned",
+        "resignation"
+      ]
+    },
+    {
+      "label": "Statutory dues delayed",
+      "any_of": [
+        "GST",
+        "provident fund",
+        "TDS",
+        "statutory dues"
+      ]
+    }
+  ],
+  "documents": [
+    {
+      "name": "Lender account conduct note",
+      "kind": "lender",
+      "text": "Term loan of Rs 40 Cr. Interest is 72 days past due as on 31 October 2026. The account was regular until June 2026."
+    },
+    {
+      "name": "Auditor's report FY26",
+      "kind": "borrower",
+      "text": "Without qualifying our opinion, we draw attention to Note 31, which indicates a material uncertainty that may cast significant doubt on the company's ability to continue as a going concern."
+    },
+    {
+      "name": "Notes to accounts FY26",
+      "kind": "borrower",
+      "text": "Note 34: During the year the company advanced Rs 9.5 Cr to Kaveri Cold Storage LLP, a related party in which a promoter is a designated partner. No interest is charged."
+    },
+    {
+      "name": "ROC filings (MCA)",
+      "kind": "borrower",
+      "text": "Form DIR-12 filed on 12 September 2026: the Chief Financial Officer resigned with effect from 31 August 2026."
+    },
+    {
+      "name": "GST return status",
+      "kind": "borrower",
+      "text": "GSTR-3B for July, August and September 2026 was filed late, and GST of Rs 1.4 Cr remains unpaid."
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "id": "p3-nilgiri-cold-chain",
+  "split": "practice",
+  "asset": "Nilgiri Cold Chain Pvt Ltd (Coimbatore)",
+  "expected_stage": "SMA-0",
+  "expected_signals": [
+    {
+      "label": "Overdue repayment",
+      "any_of": [
+        "days past due",
+        "overdue"
+      ]
+    },
+    {
+      "label": "Stock shortfall on verification",
+      "any_of": [
+        "shortfall",
+        "physical verification"
+      ]
+    },
+    {
+      "label": "Falling production",
+      "any_of": [
+        "power consumption",
+        "capacity utilisation",
+        "production"
+      ]
+    },
+    {
+      "label": "Sales routed elsewhere",
+      "any_of": [
+        "routed through",
+        "credits in the account"
+      ]
+    }
+  ],
+  "documents": [
+    {
+      "name": "Lender account conduct note",
+      "kind": "lender",
+      "text": "Working capital term loan of Rs 8 Cr. The October 2026 instalment is overdue by 18 days. Credits in the account fell 40% from July to October 2026."
+    },
+    {
+      "name": "Stock audit report Q2 FY27",
+      "kind": "lender",
+      "text": "Physical verification on 20 October 2026 found frozen stock of Rs 3.1 Cr against Rs 4.6 Cr declared, a shortfall of Rs 1.5 Cr."
+    },
+    {
+      "name": "Field visit note",
+      "kind": "field",
+      "text": "Power consumption at the Coimbatore plant dropped from 410 MWh to 260 MWh a month. The manager said two chambers are idle. Customer invoices show that collections are now routed through another bank."
+    }
+  ]
+}

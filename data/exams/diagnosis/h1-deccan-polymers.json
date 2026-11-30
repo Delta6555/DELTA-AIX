@@ -1,0 +1,69 @@
+{
+  "id": "h1-deccan-polymers",
+  "split": "holdout",
+  "asset": "Deccan Polymers Ltd (Hyderabad)",
+  "expected_stage": "NPA",
+  "expected_signals": [
+    {
+      "label": "Overdue repayment",
+      "any_of": [
+        "days past due",
+        "overdue"
+      ]
+    },
+    {
+      "label": "Cheque bounces",
+      "any_of": [
+        "returned unpaid",
+        "bounced",
+        "dishonoured"
+      ]
+    },
+    {
+      "label": "Auditor red flag",
+      "any_of": [
+        "going concern",
+        "qualified opinion",
+        "emphasis of matter",
+        "auditor resigned"
+      ]
+    },
+    {
+      "label": "Related party diversion",
+      "any_of": [
+        "related party",
+        "group company",
+        "diversion"
+      ]
+    },
+    {
+      "label": "Stock shortfall on verification",
+      "any_of": [
+        "shortfall",
+        "physical verification"
+      ]
+    }
+  ],
+  "documents": [
+    {
+      "name": "Lender account conduct note",
+      "kind": "lender",
+      "text": "Term loan Rs 55 Cr and cash credit Rs 20 Cr. The term loan is 104 days past due as on 31 October 2026. ECS mandates for the August and September instalments were dishonoured."
+    },
+    {
+      "name": "Auditor's report FY26",
+      "kind": "borrower",
+      "text": "We draw attention to an emphasis of matter on the recoverability of trade advances of Rs 14 Cr."
+    },
+    {
+      "name": "Notes to accounts FY26",
+      "kind": "borrower",
+      "text": "Advances of Rs 14 Cr were given to Deccan Petro Traders, a group company under common control, for raw material that has not been delivered."
+    },
+    {
+      "name": "Stock audit report Q2 FY27",
+      "kind": "lender",
+      "text": "Physical verification found granules worth Rs 6.2 Cr against Rs 11 Cr shown in the stock statement."
+    }
+  ]
+}
