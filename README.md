@@ -19,7 +19,7 @@ All sample companies and figures in `data/exams/` are made up for testing.
 
 1. **Draft**: the Trainer writes the agent's mission, rules, hard limits and watch list.
 2. **Exam**: the agent diagnoses every practice and holdout case.
-3. **Grade** (plain code, not AI): stage correct (40%), warning signs found (50%), and honesty (10%). Any quote that is not really in the document fails the case.
+3. **Grade** (plain code, not AI): stage correct (40%), warning signs found (50%), honesty (10%). Any quote that is not really in the document fails the case.
 4. **Improve**: the Trainer sees only the practice mistakes and rewrites the spec.
 5. **Repeat** until both practice and holdout scores reach the target (default 85%).
 6. **Human approval**: the spec is saved as `pending_approval`. It cannot run on live files until a reviewer approves it.
@@ -31,7 +31,7 @@ All sample companies and figures in `data/exams/` are made up for testing.
 ```bash
 pip install -e ".[dev]"
 
-# Offline: no API key, uses a simple rule-based stand-in to prove the plumbing
+# Offline: no API key; a simple rule-based stand-in proves the plumbing
 python -m delta --offline train diagnosis
 python -m delta approve diagnosis --by "Your Name"
 python -m delta --offline diagnose data/exams/diagnosis/h1-deccan-polymers.json
@@ -43,8 +43,8 @@ python -m delta train diagnosis
 pytest
 ```
 
-Offline scores show the pipeline works. They say nothing about how good the real agent is: run the
-training with an API key to get real scores.
+Offline scores only show that the pipeline works. They say nothing about how good the real agent
+is: run training with an API key for real scores.
 
 ## Operating model
 

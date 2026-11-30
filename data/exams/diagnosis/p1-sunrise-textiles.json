@@ -1,0 +1,53 @@
+{
+  "id": "p1-sunrise-textiles",
+  "split": "practice",
+  "asset": "Sunrise Textiles Pvt Ltd (Tiruppur)",
+  "expected_stage": "SMA-1",
+  "expected_signals": [
+    {
+      "label": "Overdue repayment",
+      "any_of": [
+        "days past due",
+        "overdue"
+      ]
+    },
+    {
+      "label": "Cheque bounces",
+      "any_of": [
+        "returned unpaid",
+        "bounced",
+        "dishonoured"
+      ]
+    },
+    {
+      "label": "Late stock statements",
+      "any_of": [
+        "stock statement"
+      ]
+    },
+    {
+      "label": "Rising receivables",
+      "any_of": [
+        "debtor days",
+        "receivables"
+      ]
+    }
+  ],
+  "documents": [
+    {
+      "name": "Lender account conduct note",
+      "kind": "lender",
+      "text": "Cash credit limit Rs 18 Cr and term loan Rs 12 Cr. The term loan instalment is 45 days past due as on 31 October 2026. Two cheques issued to yarn suppliers were returned unpaid for insufficient funds in October 2026."
+    },
+    {
+      "name": "Stock statements register",
+      "kind": "lender",
+      "text": "The September 2026 stock statement was received on 28 October 2026, nearly a month late. The October 2026 statement is pending."
+    },
+    {
+      "name": "Audited accounts FY26 summary",
+      "kind": "borrower",
+      "text": "Revenue grew 6% to Rs 96 Cr. Debtor days rose from 74 to 118 over the year. Inventory is broadly flat."
+    }
+  ]
+}

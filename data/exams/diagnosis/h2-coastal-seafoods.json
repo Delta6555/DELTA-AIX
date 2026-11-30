@@ -1,0 +1,67 @@
+{
+  "id": "h2-coastal-seafoods",
+  "split": "holdout",
+  "asset": "Coastal Seafoods Exports Pvt Ltd (Visakhapatnam)",
+  "expected_stage": "SMA-1",
+  "expected_signals": [
+    {
+      "label": "Overdue repayment",
+      "any_of": [
+        "days past due",
+        "overdue"
+      ]
+    },
+    {
+      "label": "Late stock statements",
+      "any_of": [
+        "stock statement"
+      ]
+    },
+    {
+      "label": "Rising receivables",
+      "any_of": [
+        "debtor days",
+        "receivables"
+      ]
+    },
+    {
+      "label": "Statutory dues delayed",
+      "any_of": [
+        "GST",
+        "provident fund",
+        "TDS",
+        "statutory dues"
+      ]
+    },
+    {
+      "label": "Falling production",
+      "any_of": [
+        "power consumption",
+        "capacity utilisation",
+        "production"
+      ]
+    }
+  ],
+  "documents": [
+    {
+      "name": "Lender account conduct note",
+      "kind": "lender",
+      "text": "Packing credit Rs 25 Cr and term loan Rs 10 Cr. The term loan is 38 days past due as on 31 October 2026."
+    },
+    {
+      "name": "Stock statements register",
+      "kind": "lender",
+      "text": "No stock statement has been submitted for August, September or October 2026 despite reminders."
+    },
+    {
+      "name": "Management accounts H1 FY27",
+      "kind": "borrower",
+      "text": "Export receivables outstanding beyond 180 days rose to Rs 9 Cr. Capacity utilisation of the processing plant fell to 38% from 71% a year earlier."
+    },
+    {
+      "name": "Statutory dues status",
+      "kind": "borrower",
+      "text": "Provident fund contributions for August and September 2026 were deposited late, with penal damages."
+    }
+  ]
+}

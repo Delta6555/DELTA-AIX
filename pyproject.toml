@@ -1,0 +1,19 @@
+[project]
+name = "delta-aix"
+version = "0.1.0"
+description = "Delta AIx by Delta Tri P Ltd: agentic AI for stressed assets"
+requires-python = ">=3.11"
+dependencies = ["anthropic>=2.14", "pydantic>=2.7"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+delta = "delta.cli:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["delta*"]
