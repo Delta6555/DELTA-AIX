@@ -160,6 +160,7 @@ ul.clean li{margin:3px 0}
 .rung.on{border:1px solid var(--s2);background:color-mix(in srgb,var(--s2) 10%,var(--card))}
 .rung.top{border:2px solid var(--s3);background:color-mix(in srgb,var(--s3) 14%,var(--card))}
 @media(max-width:640px){.ladder{grid-template-columns:minmax(0,1fr)}}
+.nclt{margin-top:14px;padding:10px 14px;border-radius:10px;background:color-mix(in srgb,var(--s4) 10%,var(--card));border:1px solid var(--s4);font-size:14px}
 .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--muted);margin:4px 0 14px}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 .clock{position:sticky;top:calc(env(safe-area-inset-top,0px) + 62px);z-index:4;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px}
@@ -307,15 +308,22 @@ const PARTIES = [
  {id:'gamma', name:'Gamma Bank', kind:'Private bank'},
  {id:'beta', name:'Beta Finance', kind:'NBFC'},
  {id:'orion', name:'Orion Equity Fund', kind:'Equity investor'},
+ {id:'sifc', name:'Sahyadri Industrial Finance Corporation', kind:'Financial institution (equity)'},
+ {id:'rbi', name:'RBI supervisory desk', kind:'Regulator'},
+ {id:'gst', name:'GST department', kind:'Regulator'},
+ {id:'itd', name:'Income Tax department', kind:'Regulator'},
+ {id:'nclt', name:'NCLT bench, Hyderabad', kind:'Tribunal'},
  {id:'p-kaveri', name:'Promoter, Kaveri Agro Foods', kind:'Promoter', asset:'kaveri'},
  {id:'p-godavari', name:'Promoter, Godavari Agri Warehousing', kind:'Promoter', asset:'godavari'}];
-const ROLE = p => { const k = PARTIES.find(x => x.id === p)?.kind; return k === 'Delta' ? 'delta' : k === 'Equity investor' ? 'investor' : k === 'Promoter' ? 'promoter' : 'lender'; };
+const ROLE = p => { const k = PARTIES.find(x => x.id === p)?.kind; return k === 'Delta' ? 'delta' : k === 'Regulator' || k === 'Tribunal' ? 'official' : k === 'Equity investor' || k === 'Financial institution (equity)' ? 'investor' : k === 'Promoter' ? 'promoter' : 'lender'; };
 const SEES = {
  delta:{steps:[0,1,2,3,4,5], docs:['lender','borrower','field','investor'], edit:true, text:'Every asset, every document, every party. Runs the agents.'},
  lender:{steps:[0,1,2,3,4,5], docs:['lender','borrower','field','investor'], edit:true, text:'Only its own accounts and its share. Full file; other banks\' amounts hidden unless it is the lead bank.'},
  investor:{steps:[0,1,2,3,4,5], docs:['borrower','field','investor'], edit:false, text:'Only the companies it has invested in. No lender documents; read-only plans and results.'},
+ official:{steps:[], docs:[], edit:false, text:''},
  promoter:{steps:[0,2,3,4], docs:['borrower','field'], edit:false, text:'Only its own company: stage, its documents, the plan and its own tasks. No bank notes, pricing or risk score.'}};
 const role = () => ROLE(S.as), sees = () => SEES[role()];
+const OTEXT = {rbi:'Supervisory view across lenders: SMA and NPA status, CRILC reporting and red-flagged accounts. No borrower documents.', gst:'Only GST filing status and GST dues of each borrower.', itd:'Only income tax and TDS status and demands of each borrower.', nclt:'Only matters before the tribunal: petitions, hearings, claims by creditor class and the committee of creditors.'};
 const canDoc = d => sees().docs.includes(d.kind);
 const PN = id => PARTIES.find(p => p.id === id).name;
 const STAKE = {
@@ -323,10 +331,30 @@ const STAKE = {
  kaveri:{agent:'KAV-02', lead:'alpha', lenders:{alpha:60, gamma:40}, investors:{orion:8}},
  godavari:{agent:'GOD-03', lead:'beta', lenders:{beta:100}, investors:{}},
  nilgiri:{agent:'NIL-04', lead:'beta', lenders:{beta:100}, investors:{}},
- coastal:{agent:'COA-05', lead:'gamma', lenders:{gamma:70, alpha:30}, investors:{}},
- deccan:{agent:'DEC-06', lead:'gamma', lenders:{gamma:50, alpha:30, beta:20}, investors:{orion:10}}};
+ coastal:{agent:'COA-05', lead:'gamma', lenders:{gamma:70, alpha:30}, investors:{sifc:5}},
+ deccan:{agent:'DEC-06', lead:'gamma', lenders:{gamma:50, alpha:30, beta:20}, investors:{orion:10, sifc:12}}};
+/* Facility split per lender, ₹ Cr: TL = term loan, others are working capital */
+const FAC = {
+ sunrise:{alpha:[['Term loan',12],['Cash credit',18]]},
+ kaveri:{alpha:[['Term loan',24]], gamma:[['Term loan',16]]},
+ godavari:{beta:[['Term loan',14],['Warehouse receipt finance',8]]},
+ nilgiri:{beta:[['Working capital term loan',8]]},
+ coastal:{gamma:[['Packing credit',17.5],['Term loan',7]], alpha:[['Packing credit',7.5],['Term loan',3]]},
+ deccan:{gamma:[['Term loan',27.5],['Cash credit',10]], alpha:[['Term loan',16.5],['Cash credit',6]], beta:[['Term loan',11],['Cash credit',4]]}};
+const facLine = (c, k) => (FAC[c.id][k] || []).map(([f, v]) => `${f} ₹${inr(v)} Cr`).join(' · ');
+const lenderType = (c, k) => { const fs = (FAC[c.id][k] || []).map(x => x[0]); const tl = fs.some(f => f === 'Term loan'), wc = fs.some(f => f !== 'Term loan'); return tl && wc ? 'term and working capital' : tl ? 'term lender' : 'working capital'; };
+/* Statutory status the regulators see (from GSTN, TRACES, CRILC; demo values) */
+const STAT = {
+ sunrise:{gst:['Returns filed on time', 0], it:['TDS regular', 0]},
+ kaveri:{gst:['GSTR-3B Jul to Sep 2026 filed late', 1.4], it:['TDS for Q2 FY27 paid late', 0.3]},
+ godavari:{gst:['Returns filed on time', 0], it:['TDS regular', 0]},
+ nilgiri:{gst:['Returns filed on time', 0], it:['TDS regular', 0]},
+ coastal:{gst:['Returns filed on time; export refunds pending', 0], it:['TDS regular', 0]},
+ deccan:{gst:['GSTR-3B Aug to Oct 2026 not filed', 2.1], it:['Demand for AY 2024-25 under appeal', 3.8]}};
+/* Matters before the NCLT (demo) */
+const NCLT = {deccan:{no:'CP (IB) 412/HDB/2026', sec:'Section 9 (operational creditor)', by:'Krishna Petrochem Traders, a raw-material supplier', claim:4.6, filed:'28 Oct 2026', next:'15 Jan 2027', status:'Listed for admission; not yet admitted, no moratorium'}};
 const inCase = (c, p) => p === 'all' || PARTIES.find(x => x.id === p)?.asset === c.id || p in STAKE[c.id].lenders || p in STAKE[c.id].investors;
-const isInv = p => PARTIES.find(x => x.id === p).kind === 'Equity investor';
+const isInv = p => ROLE(p) === 'investor';
 const myAmt = (c, p) => p === 'all' ? c.exposure : isInv(p) ? (STAKE[c.id].investors[p] ?? 0) : c.exposure * (STAKE[c.id].lenders[p] ?? 0) / 100;
 const agentName = c => `${c.name.split(' ')[0]} Asset Agent`;
 const lendLine = c => { const st = STAKE[c.id], ks = Object.keys(st.lenders); return ks.length === 1 ? `${PN(ks[0])} (sole lender)` : ks.map(k => `${PN(k)} ${st.lenders[k]}%`).join(' · ') + ` · lead ${PN(st.lead)}`; };
@@ -515,6 +543,7 @@ function route() {
  document.querySelector('nav').hidden = !S.as;
  document.getElementById('nav-new').hidden = !S.as || !sees().edit;
  if (!S.as) { S.view = ['how','lifecycle'].includes(h) ? h : 'login'; render(); return; }
+ if (role() === 'official') { S.view = ['how','lifecycle'].includes(h) ? h : 'reg'; document.getElementById('nav-pf').className = S.view === 'reg' ? 'on' : ''; document.getElementById('nav-how').className = S.view === 'how' ? 'on' : ''; document.getElementById('nav-life').className = S.view === 'lifecycle' ? 'on' : ''; render(); window.scrollTo(0, 0); return; }
  if (role() === 'promoter' && !c && h !== 'how' && h !== 'lifecycle') c = CASES.find(x => x.id === PARTIES.find(p => p.id === S.as).asset);
  if (c && !inCase(c, S.as)) c = null;
  if (c) { S.view = 'case'; if (S.id !== c.id) { S.id = c.id; S.step = 0; } if (!sees().steps.includes(S.step)) S.step = 0; }
@@ -526,18 +555,44 @@ function route() {
  render(); window.scrollTo(0, 0);
 }
 function render() {
- app.innerHTML = S.view === 'login' ? loginView() : S.view === 'case' ? caseView() : S.view === 'new' ? newView() : S.view === 'how' ? howView() : S.view === 'lifecycle' ? lifeView() : portfolioView();
+ app.innerHTML = S.view === 'login' ? loginView() : S.view === 'case' ? caseView() : S.view === 'new' ? newView() : S.view === 'how' ? howView() : S.view === 'lifecycle' ? lifeView() : S.view === 'reg' ? regView() : portfolioView();
  if (S.view === 'case') afterCase();
  if (S.view === 'new') afterNew();
  const us = document.getElementById('unit'); if (us) us.onchange = () => { S.unit = us.value; render(); };
  if (S.view === 'lifecycle') app.querySelectorAll('[data-ph]').forEach(b => b.onclick = () => document.getElementById('ph' + b.dataset.ph).scrollIntoView({behavior:'smooth'}));
  if (S.view === 'login') app.querySelectorAll('[data-as]').forEach(b => b.onclick = () => { S.as = b.dataset.as; S.unit = 'ho'; try { localStorage.setItem('deltaAs', S.as); } catch (e) {} S.id = null; location.hash = 'portfolio'; route(); });
 }
+function regView() {
+ const id = S.as, t = (h, rows, note) => `<div class="scroll"><table><thead><tr>${h.map((x, i) => `<th ${i && /₹|DPD|Total/.test(x) ? 'class="num"' : ''}>${x}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div><p class="small muted">${note}</p>`;
+ const cs = CASES.map(c => ({c, r: S.reps[c.id], e: escal(c, c.exposure)}));
+ let h = '', body = '';
+ if (id === 'rbi') {
+  const rep_ = cs.filter(x => x.e.crilc);
+  h = `${rep_.length} of ${cs.length} borrowers are reportable to CRILC`;
+  body = t(['Borrower','Lenders','Total ₹ Cr','DPD','Stage','CRILC','Red-flag review'], cs.map(({c, r, e}) => `<tr><td><b>${esc(c.name)}</b><div class="small muted">${esc(c.place)}</div></td><td class="small">${Object.entries(STAKE[c.id].lenders).map(([k, v]) => `${esc(PN(k))} ${v}%`).join('<br>')}</td><td class="num">₹${inr(c.exposure)} Cr<div class="small muted">USD ${usd(c.exposure)} Mn</div></td><td class="num">${r.dpd ?? 0}</td><td>${pill(r.stage)}</td><td>${e.crilc ? 'Reported' : '–'}</td><td class="small">${e.steps.some(x => x.why.some(w => /diversion/.test(w))) ? '<b style="color:var(--s4)">Yes: possible diversion</b>' : 'No'}</td></tr>`),
+   'The supervisory desk sees classification and reporting status across lenders, not borrower documents, plans or pricing. Status is filed by each lender; Delta keeps the trail.');
+ } else if (id === 'gst' || id === 'itd') {
+  const k = id === 'gst' ? 'gst' : 'it', due = cs.reduce((a, x) => a + STAT[x.c.id][k][1], 0), n = cs.filter(x => STAT[x.c.id][k][1] > 0).length;
+  h = `${n} borrowers owe ₹${inr(due)} Cr in ${id === 'gst' ? 'GST' : 'income tax and TDS'}`;
+  body = t(['Borrower', id === 'gst' ? 'GST filing status' : 'Tax and TDS status', 'Dues ₹ Cr', 'Resolution status'], cs.map(({c, r}) => { const [st, d] = STAT[c.id][k];
+   return `<tr><td><b>${esc(c.name)}</b><div class="small muted">${esc(c.place)}</div></td><td>${esc(st)}</td><td class="num">${d ? `₹${inr(d)} Cr<div class="small muted">USD ${usd(d)} Mn</div>` : '–'}</td><td class="small">${d ? (OPT[S.choice[c.id]].revival ? 'Arrears scheduled in the resolution plan' : 'Claim to be filed in the exit process') : 'Nothing due'}</td></tr>`; }),
+   `The ${id === 'gst' ? 'GST department' : 'Income Tax department'} sees only tax status and dues. Lender exposure, plans and documents are not shared.`);
+ } else {
+  const m = Object.entries(NCLT).map(([cid, x]) => ({c: CASES.find(c => c.id === cid), x}));
+  h = `${m.length} matter${m.length === 1 ? '' : 's'} before the bench`;
+  body = m.map(({c, x}) => { const fin = Object.entries(STAKE[c.id].lenders), finTot = c.exposure, st = STAT[c.id], op = [[x.by.split(',')[0], x.claim], ['GST department', st.gst[1]], ['Income Tax department', st.it[1]]].filter(z => z[1] > 0), opTot = op.reduce((a, z) => a + z[1], 0);
+   return `<div class="panel" style="margin-top:16px"><h2>${esc(x.no)}: ${esc(c.name)}</h2><p class="muted" style="margin-top:-6px">${esc(x.sec)}, filed ${esc(x.filed)} by ${esc(x.by)}. ${esc(x.status)}. <b style="color:var(--ink)">Next hearing ${esc(x.next)}.</b></p>
+   <div class="grid2"><div><h3>Financial creditors (would form the committee of creditors)</h3>${t(['Creditor','Claim ₹ Cr','Vote share'], fin.map(([k, v]) => `<tr><td>${esc(PN(k))}<div class="small muted">${esc(facLine(c, k))}</div></td><td class="num">₹${inr(finTot * v / 100)} Cr</td><td class="num">${v}%</td></tr>`), 'Vote shares follow admitted financial debt.')}</div>
+   <div><h3>Operational and government creditors</h3>${t(['Creditor','Claim ₹ Cr'], op.map(([n_, v]) => `<tr><td>${esc(n_)}</td><td class="num">₹${inr(v)} Cr</td></tr>`).concat([`<tr><td><b>Total</b></td><td class="num"><b>₹${inr(opTot)} Cr</b></td></tr>`]), 'Equity investors are not creditors in insolvency.')}
+   <h3>What Delta provides</h3><ul class="clean small"><li>A data room for the resolution professional: verified accounts, stock audit and asset twin</li><li>Claim reconciliation across all creditors</li><li>The lenders' out-of-court revival plan, which can still be offered before admission</li></ul></div></div></div>`; }).join('');
+ }
+ return `<h1>${esc(PN(id))}: ${h}</h1><p class="muted" style="max-width:66ch;margin:8px 0 18px">${esc(OTEXT[id])}</p>${body}`;
+}
 function loginView() {
- const grp = [['Delta', ['all']], ['Banks and NBFCs', ['alpha','gamma','beta']], ['Equity investors', ['orion']], ['Promoters', ['p-kaveri','p-godavari']]];
- return `<h1>Sign in to the Stressed Asset Desk</h1><p class="muted" style="max-width:64ch">Every lender, investor and promoter opens the same app but sees only its own accounts and only what its role needs. Pick a demo user to see the difference.</p>
- ${grp.map(([g, ids]) => `<h3 style="margin-top:22px">${g}</h3><div class="kpis" style="margin:8px 0;grid-template-columns:repeat(auto-fit,minmax(15em,1fr))">${ids.map(id => { const p = PARTIES.find(x => x.id === id), n = CASES.filter(c => inCase(c, id)).length;
-  return `<button class="kpi login" data-as="${id}"><b style="font-size:17px">${esc(p.name)}</b><span class="tag" style="margin:4px 0">${esc(p.kind)} · ${n} asset${n === 1 ? '' : 's'}</span><span class="small muted">${esc(SEES[ROLE(id)].text)}</span></button>`; }).join('')}</div>`).join('')}
+ const grp = [['Delta', ['all']], ['Banks and NBFCs', ['alpha','gamma','beta']], ['Equity investors and FIs', ['orion','sifc']], ['Promoters', ['p-kaveri','p-godavari']], ['Regulators and tribunal', ['rbi','gst','itd','nclt']]];
+ return `<h1>Sign in to the Stressed Asset Desk</h1><p class="muted" style="max-width:64ch">Every lender, investor, promoter, regulator and the tribunal opens the same app but sees only its own accounts and only what its role needs. Pick a demo user to see the difference.</p>
+ ${grp.map(([g, ids]) => `<h3 style="margin-top:22px">${g}</h3><div class="kpis" style="margin:8px 0;grid-template-columns:repeat(auto-fit,minmax(15em,1fr))">${ids.map(id => { const p = PARTIES.find(x => x.id === id), n = ROLE(id) === 'official' ? (id === 'nclt' ? Object.keys(NCLT).length : CASES.length) : CASES.filter(c => inCase(c, id)).length;
+  return `<button class="kpi login" data-as="${id}"><b style="font-size:17px">${esc(p.name)}</b><span class="tag" style="margin:4px 0">${esc(p.kind)} · ${n} asset${n === 1 ? '' : 's'}</span><span class="small muted">${esc(OTEXT[id] || SEES[ROLE(id)].text)}</span></button>`; }).join('')}</div>`).join('')}
  <p class="small muted" style="margin-top:18px">Demo sign-in, no password. A live deployment signs users in through their bank's single sign-on or OTP, and the access rules are enforced on the server, not in the browser.</p>`;
 }
 
@@ -589,6 +644,7 @@ function caseView() {
  <div class="facts">${pill(r.stage)}<span class="tag">${esc(c.type)}</span><span class="tag">${esc(c.place)}</span><span class="tag">${esc(c.facility)}</span>${c.pilot !== 'Watchlist' ? `<span class="tag">${esc(c.pilot)}</span>` : ''}</div></div>
  ${(() => { const R = role(), a = R === 'lender' || R === 'investor' ? myAmt(c, S.as) : c.exposure, l = R === 'lender' ? 'Your share' : R === 'investor' ? 'Your investment' : R === 'promoter' ? 'Total bank debt' : 'Total exposure';
  return `<div style="text-align:right"><div class="small muted">${l}</div><div style="font-weight:800;font-size:22px;white-space:nowrap">₹${inr(a)} Cr</div><div class="small muted">≈ USD ${usd(a)} Mn</div></div>`; })()}</div>
+ ${NCLT[c.id] && role() !== 'promoter' ? `<div class="nclt"><b>Before the NCLT:</b> ${esc(NCLT[c.id].no)}, ${esc(NCLT[c.id].sec)} by ${esc(NCLT[c.id].by)}. ${esc(NCLT[c.id].status)}. Next hearing ${esc(NCLT[c.id].next)}.</div>` : ''}
  ${lifeStrip(c)}
  ${escTrail(c)}
  ${partiesHTML(c)}
@@ -607,10 +663,10 @@ function partiesHTML(c) {
  const hid = R === 'investor' ? lent : full ? [] : lent.filter(([k]) => k !== P);
  lent = lent.filter(x => !hid.includes(x));
  const hidPct = hid.reduce((a, x) => a + x[1], 0);
- const L = lent.map(([k, v]) => `<div class="pt ${k === P ? 'me' : ''}"><div><b>${esc(PN(k))}</b>${k === st.lead ? ' <span class="tag">lead</span>' : ''}</div><span>${v}% · ₹${inr(c.exposure * v / 100)} Cr ≈ USD ${usd(c.exposure * v / 100)} Mn</span></div>`).join('');
- const I = (R === 'promoter' ? [] : Object.entries(st.investors).filter(([k]) => R === 'delta' || k === P)).map(([k, v]) => `<div class="pt ${k === P ? 'me' : ''}"><div><b>${esc(PN(k))}</b> <span class="tag">equity</span></div><span>₹${inr(v)} Cr ≈ USD ${usd(v)} Mn</span></div>`).join('') + (hid.length ? `<div class="pt"><div><b>${R === 'investor' ? 'Lenders' : 'Other lenders'}</b> <span class="tag">${hid.length}</span></div><span>${hidPct}% of the debt · names and amounts not shared</span></div>` : '');
+ const L = lent.map(([k, v]) => `<div class="pt ${k === P ? 'me' : ''}"><div><b>${esc(PN(k))}</b>${k === st.lead ? ' <span class="tag">lead</span>' : ''}</div><span>${v}% · ₹${inr(c.exposure * v / 100)} Cr ≈ USD ${usd(c.exposure * v / 100)} Mn</span><span class="small muted">${esc(lenderType(c, k))}: ${esc(facLine(c, k))}</span></div>`).join('');
+ const I = (R === 'promoter' ? [] : Object.entries(st.investors).filter(([k]) => R === 'delta' || k === P)).map(([k, v]) => `<div class="pt ${k === P ? 'me' : ''}"><div><b>${esc(PN(k))}</b> <span class="tag">${PARTIES.find(x => x.id === k).kind.startsWith('Financial') ? 'FI equity' : 'equity'}</span></div><span>₹${inr(v)} Cr ≈ USD ${usd(v)} Mn</span></div>`).join('') + (hid.length ? `<div class="pt"><div><b>${R === 'investor' ? 'Lenders' : 'Other lenders'}</b> <span class="tag">${hid.length}</span></div><span>${hidPct}% of the debt · names and amounts not shared</span></div>` : '');
  return `<div class="parties"><div class="agentcard"><span class="agt" style="font-size:14px">${st.agent}</span><b>${esc(agentName(c))}</b><span class="small muted">Dedicated to this asset. Runs its Diagnosis, Monitoring, Finance and Resolution sub-agents and reports to every party below.</span></div>
- <div class="ptlist"><div class="small muted" style="grid-column:1/-1">Lenders${I ? ' and investors' : ''}</div>${L}${I}
+ <div class="ptlist"><div class="small muted" style="grid-column:1/-1">Debt lenders${I ? ' and equity investors' : ''}</div>${L}${I}
  <div class="small muted" style="grid-column:1/-1">${Object.keys(st.lenders).length > 1 ? `Consortium: ${esc(PN(st.lead))} shares the common file; each bank's own documents stay in its own vault. ` : ''}${R === 'delta' ? 'Delta sees the whole asset.' : `Signed in as ${esc(PN(P))}: you see only what your role needs.`}</div></div></div>`;
 }
 function docsHTML(docs, r) {
