@@ -36,7 +36,7 @@ header.top .wrap{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding
 .brand b{font-weight:800;font-size:19px;letter-spacing:-.01em}
 .brand span{color:var(--muted);font-size:14px}
 nav{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
-nav a{padding:9px 14px;border-radius:999px;text-decoration:none;color:var(--ink);font-weight:600;font-size:15px}
+nav a{padding:8px 11px;border-radius:999px;text-decoration:none;color:var(--ink);font-weight:600;font-size:15px}
 nav a.on{background:var(--ink);color:var(--bg)}
 nav a:hover:not(.on){background:var(--soft)}
 .demo{background:var(--orsoft);font-size:14px}
@@ -181,6 +181,16 @@ ul.clean li{margin:3px 0}
 @keyframes rv{0%{left:0}45%{left:75%}55%{left:75%}100%{left:100%}}
 @media(prefers-reduced-motion:reduce){.token{animation:none;left:75%}}
 @media(max-width:800px){.hero{grid-template-columns:minmax(0,1fr)}}
+.idash{border-color:var(--or)}
+.top4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.top4>div{display:flex;flex-direction:column;background:var(--soft);border-radius:10px;padding:10px 12px}
+.top4 b{font-size:20px;letter-spacing:-.01em}
+.pr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;padding:12px 0;border-top:1px solid var(--line)}
+.pipe{grid-column:1/-1;display:flex;align-items:center;gap:4px}
+.pipe i{flex:0 0 26px;height:6px;border-radius:3px;background:var(--line)}
+.pipe i.on{background:var(--gr)}
+.pipe span{margin-left:8px}
+@media(max-width:1360px){.brand span{display:none}}
 .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--muted);margin:4px 0 14px}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 .clock{position:sticky;top:calc(env(safe-area-inset-top,0px) + 62px);z-index:4;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px}
@@ -330,18 +340,20 @@ const PARTIES = [
  {id:'beta', name:'Beta Finance', kind:'NBFC'},
  {id:'orion', name:'Orion Equity Fund', kind:'Equity investor'},
  {id:'sifc', name:'Sahyadri Industrial Finance Corporation', kind:'Financial institution (equity)'},
+ {id:'vantage', name:'Vantage Special Situations Fund', kind:'Potential investor', shared:['kaveri','deccan']},
  {id:'rbi', name:'RBI supervisory desk', kind:'Regulator'},
  {id:'gst', name:'GST department', kind:'Regulator'},
  {id:'itd', name:'Income Tax department', kind:'Regulator'},
  {id:'nclt', name:'NCLT bench, Hyderabad', kind:'Tribunal'},
  {id:'p-kaveri', name:'Promoter, Kaveri Agro Foods', kind:'Promoter', asset:'kaveri'},
  {id:'p-godavari', name:'Promoter, Godavari Agri Warehousing', kind:'Promoter', asset:'godavari'}];
-const ROLE = p => { const k = PARTIES.find(x => x.id === p)?.kind; return k === 'Delta' ? 'delta' : k === 'Regulator' || k === 'Tribunal' ? 'official' : k === 'Equity investor' || k === 'Financial institution (equity)' ? 'investor' : k === 'Promoter' ? 'promoter' : 'lender'; };
+const ROLE = p => { const k = PARTIES.find(x => x.id === p)?.kind; return k === 'Delta' ? 'delta' : k === 'Regulator' || k === 'Tribunal' ? 'official' : k === 'Potential investor' ? 'prospect' : k === 'Equity investor' || k === 'Financial institution (equity)' ? 'investor' : k === 'Promoter' ? 'promoter' : 'lender'; };
 const SEES = {
  delta:{steps:[0,1,2,3,4,5], docs:['lender','borrower','field','investor'], edit:true, text:'Every asset, every document, every party. Runs the agents.'},
  lender:{steps:[0,1,2,3,4,5], docs:['lender','borrower','field','investor'], edit:true, text:'Only its own accounts and its share. Full file; other banks\' amounts hidden unless it is the lead bank.'},
  investor:{steps:[0,1,2,3,4,5], docs:['borrower','field','investor'], edit:false, text:'Only the companies it has invested in. No lender documents; read-only plans and results.'},
  official:{steps:[], docs:[], edit:false, text:''},
+ prospect:{steps:[], docs:[], edit:false, text:'Only the investor dashboards Delta has issued to it under NDA: verified, live facts about each opportunity.'},
  promoter:{steps:[0,2,3,4], docs:['borrower','field'], edit:false, text:'Only its own company: stage, its documents, the plan and its own tasks. No bank notes, pricing or risk score.'}};
 const role = () => ROLE(S.as), sees = () => SEES[role()];
 const OTEXT = {rbi:'Supervisory view across lenders: SMA and NPA status, CRILC reporting and red-flagged accounts. No borrower documents.', gst:'Only GST filing status and GST dues of each borrower.', itd:'Only income tax and TDS status and demands of each borrower.', nclt:'Only matters before the tribunal: petitions, hearings, claims by creditor class and the committee of creditors.'};
@@ -409,6 +421,44 @@ function escTrail(c) {
  const names = [`${g.city} branch`, `${g.state} Circle`, g.zone, 'Head office'];
  return `<div class="esc"><div class="small muted" style="margin-bottom:6px">Escalation, automatic under the bank's reporting norms${e.crilc ? ' · <b style="color:var(--ink)">Reportable to CRILC</b> (aggregate exposure ₹5 Cr and above)' : ''}</div><div class="ladder">${LV.map((l, i) => { const st = e.steps.find(x => x.l === i);
   return `<div class="rung ${st ? (i === e.top ? 'top' : 'on') : ''}"><b>${l}</b><span class="small">${esc(names[i])}</span><span class="small muted">${st ? esc(st.why.join('; ')) : 'Not escalated'}</span></div>`; }).join('')}</div></div>`;
+}
+
+/* ---------- Field experts and the investor room ---------- */
+function experts(c) {
+ const ops = c.type === 'Warehouse' ? ['Warehouse operations expert','Runs the facility, signs new anchor clients and FPO storage contracts'] : /Cold/.test(c.type) ? ['Cold-chain operations expert','Restarts idle chambers and wins back customers'] : ['Plant operations expert','Restarts idle lines, sets daily output targets, cuts power and material cost'];
+ return [[ops[0], ops[1], 'On site 5 days a week', 4], ['Finance controller','Controls cash, payments and the escrow; signs off every payout above ₹5 lakh', 'On site 3 days a week', 2], [c.type === 'Warehouse' ? 'Collateral manager' : 'Stock and quality auditor','Verifies stock against the daily video count and the stock statement', 'Weekly visit', 2], ['Sector Guru (senior adviser)','Advises the lender and promoter on markets, buyers and the turnaround plan', 'Monthly review', 4]];
+}
+const PROSPECTS = [
+ ['vantage','Vantage Special Situations Fund','Distressed and special situations fund','Equity and new debt for a revival'],
+ ['meridian','Meridian Strategic Industries','Strategic buyer in the same sector','Buy the asset or a controlling stake'],
+ ['sentinel','Sentinel ARC','Asset reconstruction company','Buy the loans from the banks'],
+ ['harvest','Harvest Growth Partners','Private equity','Minority growth equity after the turnaround'],
+ ['northstar','Northstar Credit Fund','Private credit fund','Refinance part of the bank debt']];
+const PIPE = ['Teaser sent','NDA signed','Dashboard access','Site visit','Offer'];
+const prospectStage = (c, i) => { const r = S.reps[c.id].risk; return Math.max(0, Math.min(4, (c.id.length + i * 3 + Math.round(r / 20)) % 5)); };
+const prospectFit = (c, i) => Math.max(52, Math.min(94, 90 - i * 7 + (c.exposure > 30 ? 4 : -3) + (S.reps[c.id].risk > 60 && i === 2 ? 15 : 0)));
+function investorDash(c) {
+ const r = S.reps[c.id], b = best(c), src = feedSources(c), k = c.kpi, d1 = dscr(c);
+ return `<div class="panel idash"><div class="small muted">Investor dashboard · issued by Delta under NDA · live from the asset agent ${STAKE[c.id].agent}</div>
+ <h2 style="margin:6px 0 2px">${esc(c.name)}</h2><p class="muted" style="margin:0 0 12px">${esc(c.type)} · ${esc(c.place)}</p>
+ <div class="top4"><div><span class="small muted">Bank debt</span><b>₹${inr(c.exposure)} Cr</b><span class="small muted">USD ${usd(c.exposure)} Mn</span></div><div><span class="small muted">${esc(k.label)}</span><b>${k.u0}% → ${k.uT}%</b><span class="small muted">now → plan target</span></div><div><span class="small muted">DSCR</span><b>${DSCR0[c.id].toFixed(2)} → ${d1.toFixed(2)}</b><span class="small muted">with the package</span></div><div><span class="small muted">Value under plan</span><b>₹${inr(b.pv)} Cr</b><span class="small muted">USD ${usd(b.pv)} Mn, present value</span></div></div>
+ <h3 style="margin-top:14px">The opportunity</h3><p class="small" style="margin:0">${OPT[b.key].revival ? `Fund the revival: fresh equity of about ${money(c.exposure * .15)} alongside a debt restructuring, with Delta's experts running the asset until it is stable. Or buy part of the bank debt.` : 'Buy the asset or the loans at a discount, with verified stock and a clean data room.'}</p>
+ <h3 style="margin-top:14px">Verified, live facts</h3>${src.filter(x => ['Video','IoT','ERP','Bank'].includes(x.k)).map(x => `<div class="fev"><span class="t" style="font-size:12px">${esc(x.ev)}</span><span class="small"><b>${esc(x.n)}:</b> ${esc(x.val)}</span></div>`).join('')}
+ <h3 style="margin-top:14px">Data room</h3><p class="small" style="margin:0">Audited accounts, ROC filings, valuation, stock audit, asset twin, ${r.signals.length} diagnosed issues with evidence, and the signed resolution plan. Bank internal notes stay private.</p></div>`;
+}
+function roomView() {
+ const c = CASES.find(x => x.id === S.id), R = role();
+ const shortlist = R === 'prospect' ? '' : `<div class="panel"><h2>Investors the agent has found</h2><p class="small muted" style="margin-top:-6px">The agent searches its database of funds, ARCs, strategic buyers and credit funds for the best fit, then issues each one the dashboard after an NDA.</p>
+  ${PROSPECTS.map(([id, n, t, w], i) => { const st = prospectStage(c, i), fit = prospectFit(c, i); return `<div class="pr"><div><b>${esc(n)}</b><span class="small muted" style="display:block">${esc(t)} · ${esc(w)}</span></div><span class="num"><b>${fit}%</b><span class="small muted" style="display:block">fit</span></span><div class="pipe">${PIPE.map((p, j) => `<i class="${j <= st ? 'on' : ''}" title="${p}"></i>`).join('')}<span class="small">${PIPE[st]}</span></div></div>`; }).join('')}
+  <p class="small muted">Investor names are fictitious. Fit is the agent's score on sector, ticket size, appetite for stress and past deals.</p></div>`;
+ return `${R === 'prospect' ? '' : `<p class="small" style="margin:0 0 10px"><a href="#${c.id}" style="color:var(--muted)">← Back to the case</a></p>`}<h1>Investor room: ${esc(c.name)}</h1>
+ <p class="muted" style="max-width:68ch;margin:8px 0 18px">${R === 'prospect' ? `Issued to ${esc(PN(S.as))} by Delta under NDA. Figures update live from the asset.` : 'When an asset needs new money or a new owner, Delta shortlists investors and issues each one this live dashboard. Direct negotiation comes first; the NCLT is the fallback.'}</p>
+ <div class="grid2 ${R === 'prospect' ? '' : 'g21'}">${investorDash(c)}${shortlist}</div>`;
+}
+function prospectHome() {
+ const p = PARTIES.find(x => x.id === S.as), list = CASES.filter(c => p.shared.includes(c.id));
+ return `<h1>${esc(p.name)}: ${list.length} opportunities shared with you</h1><p class="muted" style="margin:8px 0 18px">Live investor dashboards issued by Delta under NDA. Lender documents and internal notes are not shared.</p>
+ <div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(18em,1fr))">${list.map(c => { const b = best(c); return `<a class="kpi login" href="#${c.id}-room" style="text-decoration:none"><b style="font-size:18px">${esc(c.name)}</b><span class="small muted">${esc(c.type)} · ${esc(c.place)}</span><span class="small" style="margin-top:6px">Bank debt ₹${inr(c.exposure)} Cr · value under plan ₹${inr(b.pv)} Cr ≈ USD ${usd(b.pv)} Mn</span><span class="tag" style="margin-top:8px">Open dashboard</span></a>`; }).join('')}</div>`;
 }
 
 /* ---------- Loan lifecycle: sanction to repayment ---------- */
@@ -567,6 +617,8 @@ function route() {
  if (h === 'home') { S.view = 'home'; ['nav-pf','nav-new','nav-how','nav-life'].forEach(i => document.getElementById(i).className = ''); render(); window.scrollTo(0, 0); return; }
  if (!S.as) { S.view = ['how','lifecycle'].includes(h) ? h : 'login'; ['nav-pf','nav-new'].forEach(i => document.getElementById(i).className = ''); document.getElementById('nav-how').className = S.view === 'how' ? 'on' : ''; document.getElementById('nav-life').className = S.view === 'lifecycle' ? 'on' : ''; render(); window.scrollTo(0, 0); return; }
  if (role() === 'official') { S.view = ['how','lifecycle'].includes(h) ? h : 'reg'; document.getElementById('nav-pf').className = S.view === 'reg' ? 'on' : ''; document.getElementById('nav-how').className = S.view === 'how' ? 'on' : ''; document.getElementById('nav-life').className = S.view === 'lifecycle' ? 'on' : ''; render(); window.scrollTo(0, 0); return; }
+ if (role() === 'prospect') { const pc = c && PARTIES.find(x => x.id === S.as).shared.includes(c.id) ? c : null; S.view = ['how','lifecycle'].includes(h) ? h : pc ? 'room' : 'prospect'; if (pc) S.id = pc.id; ['nav-pf','nav-how','nav-life'].forEach(i => document.getElementById(i).className = ''); render(); window.scrollTo(0, 0); return; }
+ if (c && /-room$/.test(h) && (role() === 'delta' || role() === 'lender') && inCase(c, S.as)) { S.view = 'room'; S.id = c.id; render(); window.scrollTo(0, 0); return; }
  if (role() === 'promoter' && !c && h !== 'how' && h !== 'lifecycle') c = CASES.find(x => x.id === PARTIES.find(p => p.id === S.as).asset);
  if (c && !inCase(c, S.as)) c = null;
  if (c) { S.view = 'case'; if (S.id !== c.id) { S.id = c.id; S.step = 0; } if (!sees().steps.includes(S.step)) S.step = 0; }
@@ -578,7 +630,7 @@ function route() {
  render(); window.scrollTo(0, 0);
 }
 function render() {
- app.innerHTML = S.view === 'home' ? homeView() : S.view === 'login' ? loginView() : S.view === 'case' ? caseView() : S.view === 'new' ? newView() : S.view === 'how' ? howView() : S.view === 'lifecycle' ? lifeView() : S.view === 'reg' ? regView() : portfolioView();
+ app.innerHTML = S.view === 'room' ? roomView() : S.view === 'prospect' ? prospectHome() : S.view === 'home' ? homeView() : S.view === 'login' ? loginView() : S.view === 'case' ? caseView() : S.view === 'new' ? newView() : S.view === 'how' ? howView() : S.view === 'lifecycle' ? lifeView() : S.view === 'reg' ? regView() : portfolioView();
  if (S.view === 'case') afterCase();
  if (S.view === 'new') afterNew();
  const us = document.getElementById('unit'); if (us) us.onchange = () => { S.unit = us.value; render(); };
@@ -617,7 +669,8 @@ function homeView() {
   ['Watch', 'An AI agent is assigned to each financed asset at sanction. It reads bank files, company files, the ERP, bank feeds, GST, meters, photos and video every day, so the lender knows what is happening at the plant, warehouse or farm in real time.'],
   ['Diagnose', 'At the first sign of stress it says what is wrong and why, with the evidence quoted from the source, weeks before an account would normally reach SMA.'],
   ['Monitor and advise', 'It prices every way out: restructuring, fresh equity, working capital reset, a Delta step-in to run the asset, settlement, ARC sale, SARFAESI or IBC. Then it tracks the chosen plan every day.'],
-  ['Unlock', 'Where new money or a new owner is needed, it shortlists buyers for the assets, equity investors and debt investors, and supports direct negotiation or the NCLT process with a verified data room.']];
+  ['Deploy experts', 'Where needed, Delta sends experienced operators, finance controllers and sector Gurus to the field to oversee, operate and manage the asset until it is stable, then advises the owners on the way forward.'],
+  ['Unlock', 'Where new money or a new owner is needed, its agent taps into investor networks to shortlist buyers for the assets, equity investors and debt investors, and issues each one a live investor dashboard under NDA. Deals close by direct negotiation, or through the NCLT where needed.']];
  const eco = [['The nation and the taxpayer','Every rupee kept moving is a rupee the taxpayer does not have to put back into banks. Capital is freed for new loans, factories keep producing, and the economy grows.'],['Banks and NBFCs','Fewer accounts slip to NPA, faster recovery, lower provisions, and every branch to head office sees the same facts.'],['Equity investors and FIs','Value is protected early, before equity is wiped out.'],['Promoters','A clear plan and a fair hearing before control is lost.'],['Regulators and government','Accurate reporting, and tax and PF dues paid instead of written off.'],['Workers, suppliers and farmers','The asset keeps running, so jobs, orders and procurement continue.']];
  const certs = [['Information security','ISO/IEC 27001 management system; SOC 2 Type II report'],['Security audit','Annual audit and penetration test by a CERT-In empanelled auditor'],['Banking rules','RBI Master Direction on IT outsourcing (2023); bank vendor risk reviews'],['Personal data','Digital Personal Data Protection Act 2023: consent, purpose limits, deletion'],['Confidentiality','NDA with every stakeholder; each party sees only what its role needs'],['Site safety','Camera and sensor installs to plant safety rules; no drone flights without permission']];
  return `<section class="hero"><div><h1 style="font-size:clamp(34px,5vw,56px)">Delta AIx watches every financed asset in real time, until the last rupee is repaid.</h1>
@@ -634,9 +687,9 @@ function homeView() {
  <p class="small muted">Status shown is for the demo. Each certificate and its issuing agency will be listed here once issued.</p>`;
 }
 function loginView() {
- const grp = [['Delta', ['all']], ['Banks and NBFCs', ['alpha','gamma','beta']], ['Equity investors and FIs', ['orion','sifc']], ['Promoters', ['p-kaveri','p-godavari']], ['Regulators and tribunal', ['rbi','gst','itd','nclt']]];
+ const grp = [['Delta', ['all']], ['Banks and NBFCs', ['alpha','gamma','beta']], ['Equity investors and FIs', ['orion','sifc']], ['Potential investors', ['vantage']], ['Promoters', ['p-kaveri','p-godavari']], ['Regulators and tribunal', ['rbi','gst','itd','nclt']]];
  return `<h1>Sign in to the Stressed Asset Desk</h1><p class="muted" style="max-width:64ch">Every lender, investor, promoter, regulator and the tribunal opens the same app but sees only its own accounts and only what its role needs. Pick a demo user to see the difference.</p>
- ${grp.map(([g, ids]) => `<h3 style="margin-top:22px">${g}</h3><div class="kpis" style="margin:8px 0;grid-template-columns:repeat(auto-fit,minmax(15em,1fr))">${ids.map(id => { const p = PARTIES.find(x => x.id === id), n = ROLE(id) === 'official' ? (id === 'nclt' ? Object.keys(NCLT).length : CASES.length) : CASES.filter(c => inCase(c, id)).length;
+ ${grp.map(([g, ids]) => `<h3 style="margin-top:22px">${g}</h3><div class="kpis" style="margin:8px 0;grid-template-columns:repeat(auto-fit,minmax(15em,1fr))">${ids.map(id => { const p = PARTIES.find(x => x.id === id), n = ROLE(id) === 'prospect' ? PARTIES.find(x => x.id === id).shared.length : ROLE(id) === 'official' ? (id === 'nclt' ? Object.keys(NCLT).length : CASES.length) : CASES.filter(c => inCase(c, id)).length;
   return `<button class="kpi login" data-as="${id}"><b style="font-size:17px">${esc(p.name)}</b><span class="tag" style="margin:4px 0">${esc(p.kind)} · ${n} asset${n === 1 ? '' : 's'}</span><span class="small muted">${esc(OTEXT[id] || SEES[ROLE(id)].text)}</span></button>`; }).join('')}</div>`).join('')}
  <p class="small muted" style="margin-top:18px">Demo sign-in, no password. A live deployment signs users in through their bank's single sign-on or OTP, and the access rules are enforced on the server, not in the browser.</p>`;
 }
@@ -690,6 +743,7 @@ function caseView() {
  ${(() => { const R = role(), a = R === 'lender' || R === 'investor' ? myAmt(c, S.as) : c.exposure, l = R === 'lender' ? 'Your share' : R === 'investor' ? 'Your investment' : R === 'promoter' ? 'Total bank debt' : 'Total exposure';
  return `<div style="text-align:right"><div class="small muted">${l}</div><div style="font-weight:800;font-size:22px;white-space:nowrap">₹${inr(a)} Cr</div><div class="small muted">≈ USD ${usd(a)} Mn</div></div>`; })()}</div>
  ${NCLT[c.id] && role() !== 'promoter' ? `<div class="nclt"><b>Before the NCLT:</b> ${esc(NCLT[c.id].no)}, ${esc(NCLT[c.id].sec)} by ${esc(NCLT[c.id].by)}. ${esc(NCLT[c.id].status)}. Next hearing ${esc(NCLT[c.id].next)}.</div>` : ''}
+ ${role() === 'delta' || role() === 'lender' ? `<p style="margin:12px 0 0"><a class="btn ghost" href="#${c.id}-room">Investor room: dashboard and shortlist</a></p>` : ''}
  ${lifeStrip(c)}
  ${escTrail(c)}
  ${partiesHTML(c)}
@@ -813,7 +867,12 @@ function implView(c, r) {
  return clockHTML(c) + `<div class="grid2"><div class="panel"><h2>Milestones</h2>
   ${plan(c).map(([mw, t, who]) => `<div class="ms ${mw <= w ? 'done' : ''}"><span class="w">Week ${mw}</span><span class="c"></span><span>${esc(t)}</span><span class="who">${esc(who)}</span></div>`).join('')}</div>
  <div class="panel"><h2>Agent activity</h2>${o.revival ? `<div class="log">${log.length ? log.reverse().map(([lw, t]) => `<div><b>W${lw}</b>${esc(t)}</div>`).join('') : '<div class="muted">Nothing yet. Move the slider forward.</div>'}</div>`
-  : `<p class="muted">This route ends with an exit, so agents track notices, deadlines and bids rather than the plant. ${w >= o.ms[o.ms.length - 1][0] ? 'All milestones are done.' : `Next: ${esc(o.ms.find(m => m[0] > w)[1])}.`}</p>`}</div></div>`;
+  : `<p class="muted">This route ends with an exit, so agents track notices, deadlines and bids rather than the plant. ${w >= o.ms[o.ms.length - 1][0] ? 'All milestones are done.' : `Next: ${esc(o.ms.find(m => m[0] > w)[1])}.`}</p>`}</div></div>` + expertsHTML(c, o, w);
+}
+function expertsHTML(c, o, w) {
+ const ex = experts(c), on = o.revival && S.choice[c.id] === 'stepin';
+ return `<div class="panel" style="margin-top:22px"><h2>Experts in the field</h2><p class="small muted" style="margin-top:-6px">${on ? 'Under the step-in mandate Delta deploys experts to oversee, operate and manage the asset, then hands back with advice once it is stable.' : 'If the plan slips, Delta can deploy these experts to oversee and run the asset. Choose the step-in route in Solutions to deploy them.'}</p>
+ <div class="srcs">${ex.map(([n, t, when, wk]) => `<div class="src ${on && w >= wk ? '' : ''}"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(n)}</b><span class="live" style="color:${on && w >= wk ? 'var(--gr)' : 'var(--muted)'}">${on ? (w >= wk ? 'deployed' : 'from week ' + wk) : 'on call'}</span></div><span class="small">${esc(t)}</span><span class="small muted">${esc(when)}</span></div>`).join('')}</div></div>`;
 }
 
 function chart(el, series, ymax, bands) {
