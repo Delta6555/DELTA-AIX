@@ -266,7 +266,7 @@ svg text{font:13px Manrope,system-ui,sans-serif;fill:var(--muted);paint-order:st
 .db .ln{position:relative;height:22px}
 .db .ln s{position:absolute;top:10px;height:3px;background:var(--line)}
 .db .ln b{position:absolute;top:3px;width:16px;height:16px;border-radius:50%;transform:translateX(-50%)}
-textarea,input[type=text],select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+textarea,input[type=text],input[type=password],select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
 textarea{min-height:110px;resize:vertical}
 label.f{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
 .drop{border:2px dashed var(--line);border-radius:12px;padding:18px;text-align:center;color:var(--muted)}
@@ -720,6 +720,7 @@ function render() {
  if (S.view === 'new') afterNew();
  const us = document.getElementById('unit'); if (us) us.onchange = () => { S.unit = us.value; render(); };
  if (S.view === 'lifecycle') app.querySelectorAll('[data-ph]').forEach(b => b.onclick = () => document.getElementById('ph' + b.dataset.ph).scrollIntoView({behavior:'smooth'}));
+ if (S.view === 'login' && !gateOk) { const f = document.getElementById('gate'); f.onsubmit = e => { e.preventDefault(); if (document.getElementById('gid').value.trim().toLowerCase() === DEMO_ID && document.getElementById('gpw').value === DEMO_PWD) { gateOk = true; try { sessionStorage.setItem('deltaGate', '1'); } catch (x) {} render(); window.scrollTo(0, 0); } else document.getElementById('gerr').textContent = 'That ID or password is not right. Please check and try again.'; }; }
  if (S.view === 'login') app.querySelectorAll('[data-as]').forEach(b => b.onclick = () => { S.as = b.dataset.as; S.unit = 'ho'; try { localStorage.setItem('deltaAs', S.as); } catch (e) {} S.id = null; location.hash = 'portfolio'; route(); });
 }
 function regView() {
@@ -801,7 +802,18 @@ function homeView() {
  <div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(19em,1fr))">${certs.map(([h, t]) => `<div class="kpi" style="display:grid;grid-template-columns:44px minmax(0,1fr);gap:0 12px">${icon('shield', 'ic sm')}<div><b>${h}</b><span class="small" style="display:block;margin-top:4px">${t}</span><span class="tag" style="margin-top:8px">Certification in progress</span></div></div>`).join('')}</div>
  <p class="small muted">Status shown is for the demo. Each certificate and its issuing agency will be listed here once issued.</p>`;
 }
+/* Demo access gate: a shared demo ID and password, checked in the browser (not real security) */
+const DEMO_ID = 'delta.demo', DEMO_PWD = 'DeltaAIx@2026';
+let gateOk = false; try { gateOk = sessionStorage.getItem('deltaGate') === '1'; } catch (e) {}
+function gateView() {
+ return `<div class="panel" style="max-width:440px;margin:10px auto"><h1 style="font-size:28px;margin:0 0 6px">Sign in to Delta AIx</h1><p class="small muted" style="margin:0 0 14px">Enter the demo ID and password Delta shared with you.</p>
+ <form id="gate"><label class="f" for="gid">ID</label><input type="text" id="gid" autocomplete="username" autocapitalize="none" spellcheck="false">
+ <label class="f" for="gpw">Password</label><input type="password" id="gpw" autocomplete="current-password">
+ <p id="gerr" class="small" style="color:var(--s4);min-height:1.2em;margin:8px 0 0"></p><button class="btn" type="submit" style="margin-top:6px;width:100%">Sign in</button></form>
+ <p class="small muted" style="margin:14px 0 0">Demo access only. All data inside is made up for illustration.</p></div>`;
+}
 function loginView() {
+ if (!gateOk) return gateView();
  const grp = [['Delta', ['all']], ['Banks and NBFCs', ['alpha','gamma','beta']], ['Equity investors and FIs', ['orion','sifc']], ['Potential investors', ['vantage']], ['Promoters', ['p-kaveri','p-godavari']], ['Regulators and tribunal', ['rbi','gst','itd','nclt']]];
  return `<h1>Sign in to the Stressed Asset Desk</h1><p class="muted" style="max-width:64ch">Every lender, investor, promoter, regulator and the tribunal opens the same app but sees only its own accounts and only what its role needs. Pick a demo user to see the difference.</p>
  ${grp.map(([g, ids]) => `<h3 style="margin-top:22px">${g}</h3><div class="kpis" style="margin:8px 0;grid-template-columns:repeat(auto-fit,minmax(15em,1fr))">${ids.map(id => { const p = PARTIES.find(x => x.id === id), n = ROLE(id) === 'prospect' ? PARTIES.find(x => x.id === id).shared.length : ROLE(id) === 'official' ? (id === 'nclt' ? Object.keys(NCLT).length : CASES.length) : CASES.filter(c => inCase(c, id)).length;
