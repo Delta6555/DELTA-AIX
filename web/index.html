@@ -142,6 +142,15 @@ ul.clean li{margin:3px 0}
 .resbox{background:var(--grsoft);border-radius:12px;padding:12px 14px}
 .ex{margin:4px 0 0;font-weight:700;color:var(--gr)}
 @media(max-width:900px){.stage-row{grid-template-columns:minmax(0,1fr)}.cols{grid-template-columns:minmax(0,1fr)}}
+.life{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-top:16px}
+.lf{display:flex;flex-direction:column;padding:8px 12px;font-size:13px;background:var(--soft);color:var(--muted);text-decoration:none;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,0 100%,10px 50%);padding-left:18px}
+.lf:first-child{clip-path:polygon(0 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,0 100%);padding-left:12px}
+.lf b{color:var(--ink);font-size:14px}
+.lf.done{background:var(--grsoft)}
+.lf.now{background:var(--or);color:#fff}.lf.now b{color:#fff}
+.big5 .lf{border:0;font:inherit;text-align:left;cursor:pointer;padding-block:14px;font-size:14px}.big5 .lf b{font-size:16px}
+.big5{margin:22px 0 8px}
+@media(max-width:640px){.life{grid-template-columns:minmax(0,1fr)}.lf,.lf:first-child{clip-path:none;padding-left:12px;border-radius:6px}}
 .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--muted);margin:4px 0 14px}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 .clock{position:sticky;top:calc(env(safe-area-inset-top,0px) + 62px);z-index:4;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px}
@@ -194,7 +203,7 @@ footer{border-top:1px solid var(--line);padding-block:20px;font-size:14px;color:
 <body>
 <header class="top"><div class="wrap">
  <a class="brand" href="#portfolio"><img src="delta_logo.png" alt="Delta"><b>Delta AIx</b><span>Stressed Asset Desk</span></a>
- <nav><a href="#portfolio" id="nav-pf">Portfolio</a><a href="#new" id="nav-new">Analyse a file</a><a href="#how" id="nav-how">How it works</a></nav>
+ <nav><a href="#portfolio" id="nav-pf">Portfolio</a><a href="#new" id="nav-new">Analyse a file</a><a href="#lifecycle" id="nav-life">Loan lifecycle</a><a href="#how" id="nav-how">How it works</a></nav>
  <span class="asw small" id="who"></span>
 </div></header>
 <div class="demo"><div class="wrap"><b>Demo.</b> Every company, person and figure here is made up for illustration. No real borrower data. Not a credit decision.</div></div>
@@ -313,6 +322,50 @@ const myAmt = (c, p) => p === 'all' ? c.exposure : isInv(p) ? (STAKE[c.id].inves
 const agentName = c => `${c.name.split(' ')[0]} Asset Agent`;
 const lendLine = c => { const st = STAKE[c.id], ks = Object.keys(st.lenders); return ks.length === 1 ? `${PN(ks[0])} (sole lender)` : ks.map(k => `${PN(k)} ${st.lenders[k]}%`).join(' · ') + ` · lead ${PN(st.lead)}`; };
 
+/* ---------- Loan lifecycle: sanction to repayment ---------- */
+const LIFE = {
+ sunrise:{sanc:'Mar 2021', disb:'Apr to Sep 2021', ops:'Oct 2021 to Jun 2026', stress:'Aug 2026', mat:'Mar 2031'},
+ kaveri:{sanc:'Nov 2020', disb:'Dec 2020 to Jun 2021', ops:'Jul 2021 to Jun 2026', stress:'Jul 2026', mat:'Dec 2030'},
+ godavari:{sanc:'Jan 2022', disb:'Feb to Jul 2022', ops:'Aug 2022 to Jul 2026', stress:'Aug 2026', mat:'Jan 2032'},
+ nilgiri:{sanc:'Jun 2023', disb:'Jul 2023', ops:'Aug 2023 to Sep 2026', stress:'Oct 2026', mat:'Jun 2029'},
+ coastal:{sanc:'Aug 2021', disb:'Sep 2021 to Feb 2022', ops:'Mar 2022 to Aug 2026', stress:'Sep 2026', mat:'Aug 2030'},
+ deccan:{sanc:'Feb 2019', disb:'Mar 2019 to Mar 2020', ops:'Apr 2020 to May 2026', stress:'Jun 2026', mat:'Feb 2029'}};
+const PHASES = [
+ {h:'Sanction', ag:'Appraisal Agent',
+  does:['Reads the DPR, CIM, audited accounts, bank statements (Account Aggregator), GST, ROC filings and promoter KYC.','Checks projections against sector data and the borrower\'s own history; values the security.','Proposes covenants, a disbursement schedule and the early warning baseline the loan will be watched against.'],
+  gets:['Appraisal note with every figure traced to its source','Red flags before sanction','Covenant and monitoring plan'],
+  res:['Turnaround time to sanction','Red flags caught before sanction','Loans that later slip to SMA, by appraisal score']},
+ {h:'Disbursement', ag:'Disbursement Agent',
+  does:['Releases each tranche only against verified milestones: site video, invoices, GST e-invoices and vendor KYC.','Checks end use: money paid to real suppliers, not routed back to the promoter.','Confirms security creation, insurance and charge filing with ROC.'],
+  gets:['Tranche-by-tranche verification report','End-use certificate backed by evidence','Alerts on diversion or cost overrun'],
+  res:['Share of funds with verified end use','Project cost and time overrun','Charges and insurance in place on day one']},
+ {h:'Operations', ag:'Monitoring Agent',
+  does:['Watches the bank feed, GST, stock statements, drawing power, covenants and plant meters every day.','Daily video of stocks at the factory or warehouse, counted by the Vision Agent.','Runs the monthly diagnosis and flags early warning signs long before SMA.'],
+  gets:['Monthly health report per asset','Drawing power on verified stock','Early warning alerts the same day'],
+  res:['Days of warning before an account reaches SMA','Stock statement and covenant compliance','Accounts kept Standard']},
+ {h:'Stress and resolution', ag:'Asset agent with the six-stage team',
+  does:['Runs the six stages: Diagnosis, Solutions, Resolution plan, Implementation, Follow-up, Results as a Service.','Builds the resolution package and prices every route.','Steps in to run the asset where the lender mandates it.'],
+  gets:['Everything in the case view of this app','Signed plan and daily tracking','Results statement'],
+  res:['Accounts cured back to Standard','Value added over the best exit route','Time from first warning to signed plan'], link:true},
+ {h:'Repayment and closure', ag:'Finance Agent',
+  does:['Tracks every instalment, prepayment and escrow sweep until the last rupee is paid.','Keeps watching the asset until closure so it does not slip again.','On closure, confirms the charge is satisfied with ROC, the security is released and credit bureaus are updated.'],
+  gets:['Repayment tracker and closure checklist','No-dues and release documents','Final results statement'],
+  res:['Loans repaid on schedule','Recovery against sanctioned amount','Time to close and release security']}];
+function lifeStrip(c) {
+ const L = LIFE[c.id], exit = !OPT[S.choice[c.id]].revival;
+ const seg = [['Sanctioned', L.sanc, 'done'], ['Disbursed', L.disb, 'done'], ['Performing', L.ops, 'done'], ['Under stress', 'since ' + L.stress, 'now'], [exit ? 'Exit' : 'Repaid', exit ? 'by sale or settlement' : 'by ' + L.mat + ' (plan)', 'next']];
+ return `<div class="life" aria-label="Loan lifecycle">${seg.map(([a, b, st]) => `<div class="lf ${st}"><b>${a}</b><span>${esc(b)}</span></div>`).join('')}</div>`;
+}
+function lifeView() {
+ const li = a => `<ul class="clean small">${a.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
+ return `<h1>From sanction to the last repayment</h1><p class="muted" style="max-width:68ch">Delta AIx is not only for loans in trouble. An agent joins each loan at sanction and stays with the asset until it is repaid, so stress is caught early and most accounts never need a rescue. The stressed-asset desk in this app is phase 4.</p>
+ <div class="life big5">${PHASES.map((p, i) => `<button class="lf ${i === 3 ? 'now' : 'done'}" data-ph="${i}"><b>${i + 1}. ${p.h}</b><span>${p.ag}</span></button>`).join('')}</div>
+ <div class="stg">${PHASES.map((p, i) => `<section class="stage-row" id="ph${i}"><div class="sh"><span class="sn">${i + 1}</span><div><h2 style="margin:0">${p.h}</h2><div class="small muted">${esc(p.ag)}</div></div></div>
+  <div class="cols"><div><h3>What the agent does</h3>${li(p.does)}</div><div><h3>What the lender receives</h3>${li(p.gets)}</div>
+  <div class="resbox"><h3>Results you can measure</h3>${li(p.res)}${p.link ? '<p class="small" style="margin:4px 0 0"><a href="#how">See the six stages in detail</a></p>' : ''}</div></div></section>`).join('')}</div>
+ <p class="small muted">The same asset agent, data connections and evidence trail carry through every phase, so what was promised at sanction is checked against what happens on the ground.</p>`;
+}
+
 /* ---------- Resolution levers (combined into a package for a revival route) ---------- */
 const DSCR0 = {sunrise:.82, kaveri:.61, godavari:.68, nilgiri:.9, coastal:.72, deccan:.45};
 const has = (r, ...names) => r.signals.some(x => names.includes(x.s));
@@ -421,20 +474,22 @@ function route() {
  who.innerHTML = S.as ? `<span class="muted">Signed in:</span> <b>${esc(PN(S.as))}</b> <button class="link" id="out">Switch user</button>` : '';
  document.querySelector('nav').hidden = !S.as;
  document.getElementById('nav-new').hidden = !S.as || !sees().edit;
- if (!S.as) { S.view = h === 'how' ? 'how' : 'login'; render(); return; }
- if (role() === 'promoter' && !c && h !== 'how') c = CASES.find(x => x.id === PARTIES.find(p => p.id === S.as).asset);
+ if (!S.as) { S.view = ['how','lifecycle'].includes(h) ? h : 'login'; render(); return; }
+ if (role() === 'promoter' && !c && h !== 'how' && h !== 'lifecycle') c = CASES.find(x => x.id === PARTIES.find(p => p.id === S.as).asset);
  if (c && !inCase(c, S.as)) c = null;
  if (c) { S.view = 'case'; if (S.id !== c.id) { S.id = c.id; S.step = 0; } if (!sees().steps.includes(S.step)) S.step = 0; }
- else S.view = h === 'how' || (h === 'new' && sees().edit) ? h : 'portfolio';
+ else S.view = h === 'how' || h === 'lifecycle' || (h === 'new' && sees().edit) ? h : 'portfolio';
  document.getElementById('nav-pf').className = S.view === 'portfolio' || S.view === 'case' ? 'on' : '';
  document.getElementById('nav-new').className = S.view === 'new' ? 'on' : '';
  document.getElementById('nav-how').className = S.view === 'how' ? 'on' : '';
+ document.getElementById('nav-life').className = S.view === 'lifecycle' ? 'on' : '';
  render(); window.scrollTo(0, 0);
 }
 function render() {
- app.innerHTML = S.view === 'login' ? loginView() : S.view === 'case' ? caseView() : S.view === 'new' ? newView() : S.view === 'how' ? howView() : portfolioView();
+ app.innerHTML = S.view === 'login' ? loginView() : S.view === 'case' ? caseView() : S.view === 'new' ? newView() : S.view === 'how' ? howView() : S.view === 'lifecycle' ? lifeView() : portfolioView();
  if (S.view === 'case') afterCase();
  if (S.view === 'new') afterNew();
+ if (S.view === 'lifecycle') app.querySelectorAll('[data-ph]').forEach(b => b.onclick = () => document.getElementById('ph' + b.dataset.ph).scrollIntoView({behavior:'smooth'}));
  if (S.view === 'login') app.querySelectorAll('[data-as]').forEach(b => b.onclick = () => { S.as = b.dataset.as; try { localStorage.setItem('deltaAs', S.as); } catch (e) {} S.id = null; location.hash = 'portfolio'; route(); });
 }
 function loginView() {
@@ -488,6 +543,7 @@ function caseView() {
  <div class="facts">${pill(r.stage)}<span class="tag">${esc(c.type)}</span><span class="tag">${esc(c.place)}</span><span class="tag">${esc(c.facility)}</span>${c.pilot !== 'Watchlist' ? `<span class="tag">${esc(c.pilot)}</span>` : ''}</div></div>
  ${(() => { const R = role(), a = R === 'lender' || R === 'investor' ? myAmt(c, S.as) : c.exposure, l = R === 'lender' ? 'Your share' : R === 'investor' ? 'Your investment' : R === 'promoter' ? 'Total bank debt' : 'Total exposure';
  return `<div style="text-align:right"><div class="small muted">${l}</div><div style="font-weight:800;font-size:22px;white-space:nowrap">₹${inr(a)} Cr</div><div class="small muted">≈ USD ${usd(a)} Mn</div></div>`; })()}</div>
+ ${lifeStrip(c)}
  ${partiesHTML(c)}
  <div class="steps" role="tablist">${STEPS.map((s, i) => `<button class="step ${i === S.step ? 'on' : i < S.step ? 'done' : ''}" data-step="${i}" role="tab" aria-selected="${i === S.step}" ${sees().steps.includes(i) ? '' : 'disabled title="Not shared with your role"'}><span class="dot">${sees().steps.includes(i) ? i + 1 : '–'}</span><span class="lb">${s}</span></button>`).join('')}</div>
  ${sees().edit ? '' : `<p class="small ro">Read-only view for ${esc(PN(S.as))}. ${role() === 'promoter' ? 'Bank notes, recovery pricing, risk score and other parties\' terms are not shown.' : 'Lender documents and lenders\' internal notes are not shown.'}</p>`}
@@ -776,7 +832,7 @@ function howView() {
    res:['Recovery against exposure','Value added over the best exit route in present value','Provisions the lender can release when the account turns Standard'],
    ex:`Kaveri Agro: about ${money(kb.pv - kpv)} more in present value than the best exit route.`}];
  const li = a => `<ul class="clean small">${a.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
- return `<h1>Six stages from first warning to result</h1><p class="muted" style="max-width:66ch">Delta AIx puts a dedicated AI agent and its sub-agents on each stressed asset. For every stage below: what happens, what each client receives, and the results they can measure. Examples come from the sample Kaveri Agro case.</p>
+ return `<p class="small" style="margin:0 0 8px"><a href="#lifecycle" style="color:var(--muted)">Loan lifecycle → phase 4: stress and resolution</a></p><h1>Six stages from first warning to result</h1><p class="muted" style="max-width:66ch">Delta AIx puts a dedicated AI agent and its sub-agents on each stressed asset. For every stage below: what happens, what each client receives, and the results they can measure. Examples come from the sample Kaveri Agro case.</p>
  <div class="stg">${st.map((x, i) => `<section class="stage-row"><div class="sh"><span class="sn">${i + 1}</span><div><h2 style="margin:0">${x.h}</h2><div class="small muted">${x.t}</div></div></div>
   <div class="cols"><div><h3>What happens</h3>${li(x.does)}<p class="small muted" style="margin:0">Agents: ${esc(x.who)}. Sign-off: ${esc(x.ok)}.</p></div>
   <div><h3>What you receive</h3>${li(x.gets)}</div>
