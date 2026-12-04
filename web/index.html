@@ -173,6 +173,14 @@ ul.clean li{margin:3px 0}
 @media(prefers-reduced-motion:reduce){.pulse{animation:none}}
 .media{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin:12px 0}
 .media figure{margin:0}.media img,.media video{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;background:var(--soft)}
+.hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px;align-items:center;padding-block:10px 6px}
+.velo{border:1px solid var(--line);border-radius:16px;padding:40px 26px 22px;background:linear-gradient(180deg,var(--orsoft),var(--card))}
+.track2{position:relative;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--gr),var(--s1),var(--or),var(--gr));margin:0 20px}
+.tlab{display:flex;justify-content:space-between;gap:4px;margin-top:22px;font-size:13px;font-weight:700}
+.token{position:absolute;top:-17px;left:0;width:40px;height:40px;border-radius:50%;background:var(--or);color:#fff;font-style:normal;font-weight:800;font-size:20px;display:grid;place-items:center;transform:translateX(-50%);animation:rv 7s ease-in-out infinite;box-shadow:0 0 0 5px var(--card)}
+@keyframes rv{0%{left:0}45%{left:75%}55%{left:75%}100%{left:100%}}
+@media(prefers-reduced-motion:reduce){.token{animation:none;left:75%}}
+@media(max-width:800px){.hero{grid-template-columns:minmax(0,1fr)}}
 .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--muted);margin:4px 0 14px}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 .clock{position:sticky;top:calc(env(safe-area-inset-top,0px) + 62px);z-index:4;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px}
@@ -225,8 +233,8 @@ footer{border-top:1px solid var(--line);padding-block:20px;font-size:14px;color:
 </head>
 <body>
 <header class="top"><div class="wrap">
- <a class="brand" href="#portfolio"><img src="delta_logo.png" alt="Delta"><b>Delta AIx</b><span>Stressed Asset Desk</span></a>
- <nav><a href="#portfolio" id="nav-pf">Portfolio</a><a href="#new" id="nav-new">Live data feed</a><a href="#lifecycle" id="nav-life">Loan lifecycle</a><a href="#how" id="nav-how">How it works</a></nav>
+ <a class="brand" href="#home"><img src="delta_logo.png" alt="Delta"><b>Delta AIx</b><span>Stressed Asset Desk</span></a>
+ <nav><a href="#home" id="nav-home">Home</a><a href="#portfolio" id="nav-pf">Portfolio</a><a href="#new" id="nav-new">Live data feed</a><a href="#lifecycle" id="nav-life">Loan lifecycle</a><a href="#how" id="nav-how">How it works</a></nav>
  <span class="asw small" id="who"></span>
 </div></header>
 <div class="demo"><div class="wrap"><b>Demo.</b> Every company, person and figure here is made up for illustration. No real borrower data. Not a credit decision.</div></div>
@@ -240,7 +248,7 @@ const SCOL = {'Standard':'var(--s0)','SMA-0':'var(--s1)','SMA-1':'var(--s2)','SM
 const STEPS = ['Diagnosis','Solutions','Resolution plan','Implementation','Follow-up','Results'];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const inr = (v, d) => v.toLocaleString('en-IN', {maximumFractionDigits: d ?? (v < 10 ? 2 : 1)});
-const usd = v => (v / RATE * 10).toLocaleString('en-US', {maximumFractionDigits: 2});
+const usd = v => (v / RATE * 10).toLocaleString('en-US', {maximumFractionDigits: v >= 1000 ? 0 : 2});
 const money = v => `₹${inr(v)} Cr ≈ USD ${usd(v)} Mn`;
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 const ease = t => 1 - (1 - clamp(t)) ** 2;
@@ -549,13 +557,15 @@ function best(c) {
 }
 const app = document.getElementById('app');
 function route() {
- const h = location.hash.replace('#', '') || 'portfolio';
+ const h = location.hash.replace('#', '') || 'home';
  let c = CASES.find(x => h.startsWith(x.id));
  const who = document.getElementById('who');
- who.innerHTML = S.as ? `<span class="muted">Signed in:</span> <b>${esc(PN(S.as))}</b> <button class="link" id="out">Switch user</button>` : '';
- document.querySelector('nav').hidden = !S.as;
+ who.innerHTML = S.as ? `<span class="muted">Signed in:</span> <b>${esc(PN(S.as))}</b> <button class="link" id="out">Switch user</button>` : '<a class="btn" href="#signin" style="padding:7px 16px;min-height:38px">Sign in</a>';
+ document.getElementById('nav-pf').hidden = !S.as;
  document.getElementById('nav-new').hidden = !S.as || !sees().edit;
- if (!S.as) { S.view = ['how','lifecycle'].includes(h) ? h : 'login'; render(); return; }
+ document.getElementById('nav-home').className = h === 'home' ? 'on' : '';
+ if (h === 'home') { S.view = 'home'; ['nav-pf','nav-new','nav-how','nav-life'].forEach(i => document.getElementById(i).className = ''); render(); window.scrollTo(0, 0); return; }
+ if (!S.as) { S.view = ['how','lifecycle'].includes(h) ? h : 'login'; ['nav-pf','nav-new'].forEach(i => document.getElementById(i).className = ''); document.getElementById('nav-how').className = S.view === 'how' ? 'on' : ''; document.getElementById('nav-life').className = S.view === 'lifecycle' ? 'on' : ''; render(); window.scrollTo(0, 0); return; }
  if (role() === 'official') { S.view = ['how','lifecycle'].includes(h) ? h : 'reg'; document.getElementById('nav-pf').className = S.view === 'reg' ? 'on' : ''; document.getElementById('nav-how').className = S.view === 'how' ? 'on' : ''; document.getElementById('nav-life').className = S.view === 'lifecycle' ? 'on' : ''; render(); window.scrollTo(0, 0); return; }
  if (role() === 'promoter' && !c && h !== 'how' && h !== 'lifecycle') c = CASES.find(x => x.id === PARTIES.find(p => p.id === S.as).asset);
  if (c && !inCase(c, S.as)) c = null;
@@ -568,7 +578,7 @@ function route() {
  render(); window.scrollTo(0, 0);
 }
 function render() {
- app.innerHTML = S.view === 'login' ? loginView() : S.view === 'case' ? caseView() : S.view === 'new' ? newView() : S.view === 'how' ? howView() : S.view === 'lifecycle' ? lifeView() : S.view === 'reg' ? regView() : portfolioView();
+ app.innerHTML = S.view === 'home' ? homeView() : S.view === 'login' ? loginView() : S.view === 'case' ? caseView() : S.view === 'new' ? newView() : S.view === 'how' ? howView() : S.view === 'lifecycle' ? lifeView() : S.view === 'reg' ? regView() : portfolioView();
  if (S.view === 'case') afterCase();
  if (S.view === 'new') afterNew();
  const us = document.getElementById('unit'); if (us) us.onchange = () => { S.unit = us.value; render(); };
@@ -600,6 +610,28 @@ function regView() {
    <h3>What Delta provides</h3><ul class="clean small"><li>A data room for the resolution professional: verified accounts, stock audit and asset twin</li><li>Claim reconciliation across all creditors</li><li>The lenders' out-of-court revival plan, which can still be offered before admission</li></ul></div></div></div>`; }).join('');
  }
  return `<h1>${esc(PN(id))}: ${h}</h1><p class="muted" style="max-width:66ch;margin:8px 0 18px">${esc(OTEXT[id])}</p>${body}`;
+}
+function homeView() {
+ const wo = 1808000, rc = 310997;
+ const what = [
+  ['Watch', 'An AI agent is assigned to each financed asset at sanction. It reads bank files, company files, the ERP, bank feeds, GST, meters, photos and video every day, so the lender knows what is happening at the plant, warehouse or farm in real time.'],
+  ['Diagnose', 'At the first sign of stress it says what is wrong and why, with the evidence quoted from the source, weeks before an account would normally reach SMA.'],
+  ['Monitor and advise', 'It prices every way out: restructuring, fresh equity, working capital reset, a Delta step-in to run the asset, settlement, ARC sale, SARFAESI or IBC. Then it tracks the chosen plan every day.'],
+  ['Unlock', 'Where new money or a new owner is needed, it shortlists buyers for the assets, equity investors and debt investors, and supports direct negotiation or the NCLT process with a verified data room.']];
+ const eco = [['Banks and NBFCs','Fewer accounts slip to NPA, faster recovery, lower provisions, and every branch to head office sees the same facts.'],['Equity investors and FIs','Value is protected early, before equity is wiped out.'],['Promoters','A clear plan and a fair hearing before control is lost.'],['Regulators and government','Accurate reporting, and tax and PF dues paid instead of written off.'],['Workers, suppliers and farmers','The asset keeps running, so jobs, orders and procurement continue.']];
+ const certs = [['Information security','ISO/IEC 27001 management system; SOC 2 Type II report'],['Security audit','Annual audit and penetration test by a CERT-In empanelled auditor'],['Banking rules','RBI Master Direction on IT outsourcing (2023); bank vendor risk reviews'],['Personal data','Digital Personal Data Protection Act 2023: consent, purpose limits, deletion'],['Confidentiality','NDA with every stakeholder; each party sees only what its role needs'],['Site safety','Camera and sensor installs to plant safety rules; no drone flights without permission']];
+ return `<section class="hero"><div><h1 style="font-size:clamp(34px,5vw,56px)">Delta AIx watches every financed asset in real time, until the last rupee is repaid.</h1>
+ <p style="font-size:18px;max-width:58ch">From sanction to repayment, an AI agent babysits each asset for its lenders and investors. When stress shows, it diagnoses, monitors and advises, and when money or a new owner is needed, it finds them.</p>
+ <div style="display:flex;gap:10px;flex-wrap:wrap">${S.as ? '<a class="btn" href="#portfolio">Open your portfolio</a>' : '<a class="btn" href="#signin">Sign in</a>'}<a class="btn ghost" href="#lifecycle">See the loan lifecycle</a></div></div>
+ <div class="velo" aria-hidden="true"><div class="track2"><i class="token">₹</i></div><div class="tlab">${['Sanction','Disbursed','Operations','Stress','Repaid'].map(x => `<span>${x}</span>`).join('')}</div><p class="small muted" style="margin:18px 0 0">The agent stays with the rupee from the day it is lent until the day it comes back.</p></div></section>
+ <h2 style="margin-top:36px">What Delta does</h2><div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(15em,1fr));margin-top:6px">${what.map(([h, t], i) => `<div class="kpi"><b style="font-size:18px"><span class="sn" style="display:inline-grid;width:28px;height:28px;font-size:14px;margin-right:8px;vertical-align:2px">${i + 1}</span>${h}</b><p class="small" style="margin:8px 0 0">${t}</p></div>`).join('')}</div>
+ <div class="grid2 g21" style="margin-top:30px"><div><h2>Why a rupee must keep moving</h2><p>A rupee stuck in a stressed asset earns nothing, ties up bank capital and in the end is paid for by taxpayers. Indian banks wrote off <b>₹${inr(wo)} Cr ≈ USD ${usd(wo)} Mn</b> between FY17 and FY26, and the government put <b>₹${inr(rc)} Cr ≈ USD ${usd(rc)} Mn</b> into public sector banks between FY17 and FY21 to fill the holes.</p>
+ <p>Delta keeps the system efficient and productive by catching stress early, fixing it fast and, when an asset must change hands, moving it to a new owner while it still works. Every day saved is value saved for lenders, workers and the exchequer.</p>
+ <p class="small muted">Sources: write-offs, Indian Express, 24 Nov 2026; recapitalisation, Lok Sabha reply, Feb 2022.</p></div>
+ <div class="panel"><h3>Who gains</h3>${eco.map(([h, t]) => `<div class="sig" style="grid-template-columns:minmax(0,1fr)"><div><b>${h}</b><span class="q">${t}</span></div></div>`).join('')}</div></div>
+ <h2 style="margin-top:34px">Compliance, security and confidentiality</h2><p class="muted" style="margin-top:-6px;max-width:70ch">Delta is built to meet the audit, data security, safety and non-disclosure standards that banks require, with certification by accredited agencies.</p>
+ <div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(19em,1fr))">${certs.map(([h, t]) => `<div class="kpi"><b>${h}</b><span class="small" style="display:block;margin-top:4px">${t}</span><span class="tag" style="margin-top:8px">Certification in progress</span></div>`).join('')}</div>
+ <p class="small muted">Status shown is for the demo. Each certificate and its issuing agency will be listed here once issued.</p>`;
 }
 function loginView() {
  const grp = [['Delta', ['all']], ['Banks and NBFCs', ['alpha','gamma','beta']], ['Equity investors and FIs', ['orion','sifc']], ['Promoters', ['p-kaveri','p-godavari']], ['Regulators and tribunal', ['rbi','gst','itd','nclt']]];
@@ -1006,7 +1038,7 @@ function howView() {
 
 app.addEventListener('click', e => { const t = e.target.closest('[data-go]'); if (t) location.hash = t.dataset.go; });
 app.addEventListener('keydown', e => { const t = e.target.closest('[data-go]'); if (t && e.key === 'Enter') location.hash = t.dataset.go; });
-document.getElementById('who').addEventListener('click', e => { if (e.target.closest('#out')) { S.as = null; try { localStorage.removeItem('deltaAs'); } catch (x) {} location.hash = 'portfolio'; route(); } });
+document.getElementById('who').addEventListener('click', e => { if (e.target.closest('#out')) { S.as = null; try { localStorage.removeItem('deltaAs'); } catch (x) {} location.hash = 'signin'; route(); } });
 addEventListener('hashchange', route);
 route();
 }
