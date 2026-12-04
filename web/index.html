@@ -161,6 +161,18 @@ ul.clean li{margin:3px 0}
 .rung.top{border:2px solid var(--s3);background:color-mix(in srgb,var(--s3) 14%,var(--card))}
 @media(max-width:640px){.ladder{grid-template-columns:minmax(0,1fr)}}
 .nclt{margin-top:14px;padding:10px 14px;border-radius:10px;background:color-mix(in srgb,var(--s4) 10%,var(--card));border:1px solid var(--s4);font-size:14px}
+.srcs{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:10px}
+.src{display:flex;flex-direction:column;gap:2px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--card)}
+.src.bad{border-color:var(--s2);background:color-mix(in srgb,var(--s2) 7%,var(--card))}
+.live{font-size:12px;font-weight:700;color:var(--gr);white-space:nowrap}
+.fev{display:grid;grid-template-columns:3.4em minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.fev .t{font-weight:800;font-variant-numeric:tabular-nums;color:var(--muted)}
+.fev.bad b{color:var(--s3)}
+.pulse{width:10px;height:10px;border-radius:50%;background:var(--gr);display:inline-block;box-shadow:0 0 0 0 var(--gr);animation:pl 2s infinite}
+@keyframes pl{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--gr) 60%,transparent)}100%{box-shadow:0 0 0 10px transparent}}
+@media(prefers-reduced-motion:reduce){.pulse{animation:none}}
+.media{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin:12px 0}
+.media figure{margin:0}.media img,.media video{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;background:var(--soft)}
 .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--muted);margin:4px 0 14px}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 .clock{position:sticky;top:calc(env(safe-area-inset-top,0px) + 62px);z-index:4;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px}
@@ -191,6 +203,7 @@ label.f{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
 .docin{display:grid;grid-template-columns:minmax(0,1fr) 10em;gap:8px;margin-top:14px}
 footer{border-top:1px solid var(--line);padding-block:20px;font-size:14px;color:var(--muted)}
 .empty{padding:30px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px}
+@media(min-width:901px){.grid2.g21{grid-template-columns:minmax(0,1.8fr) minmax(0,1fr)}}
 @media(max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:640px){
  .steps{grid-template-columns:repeat(6,minmax(92px,1fr));overflow-x:auto;scroll-snap-type:x proximity}.step{scroll-snap-align:center}.steps .lb{font-size:13px}
@@ -213,7 +226,7 @@ footer{border-top:1px solid var(--line);padding-block:20px;font-size:14px;color:
 <body>
 <header class="top"><div class="wrap">
  <a class="brand" href="#portfolio"><img src="delta_logo.png" alt="Delta"><b>Delta AIx</b><span>Stressed Asset Desk</span></a>
- <nav><a href="#portfolio" id="nav-pf">Portfolio</a><a href="#new" id="nav-new">Analyse a file</a><a href="#lifecycle" id="nav-life">Loan lifecycle</a><a href="#how" id="nav-how">How it works</a></nav>
+ <nav><a href="#portfolio" id="nav-pf">Portfolio</a><a href="#new" id="nav-new">Live data feed</a><a href="#lifecycle" id="nav-life">Loan lifecycle</a><a href="#how" id="nav-how">How it works</a></nav>
  <span class="asw small" id="who"></span>
 </div></header>
 <div class="demo"><div class="wrap"><b>Demo.</b> Every company, person and figure here is made up for illustration. No real borrower data. Not a credit decision.</div></div>
@@ -528,7 +541,7 @@ function sim(c, rep, key, w) {
 }
 
 /* ---------- State and routing ---------- */
-const S = {view:'portfolio', id:null, step:0, choice:{}, week:{}, reps:{}, scanned:{}, upload:null, levers:{}, as:null, unit:'ho'};
+const S = {view:'portfolio', id:null, step:0, choice:{}, week:{}, reps:{}, scanned:{}, upload:null, levers:{}, as:null, unit:'ho', feedId:null, media:[]};
 try { const v = localStorage.getItem('deltaAs'); if (PARTIES.some(p => p.id === v)) S.as = v; } catch (e) {}
 CASES.forEach(c => { S.reps[c.id] = diagnose(c.name, c.docs); S.choice[c.id] = best(c).key; S.week[c.id] = 12; });
 function best(c) {
@@ -618,7 +631,7 @@ function portfolioView() {
  }, 0);
  return `<div class="casehead"><div><h1>${P === 'all' ? '' : esc(PN(P)) + ': '}${late.length} of ${rows.length} ${rows.length === 1 ? 'asset is' : 'assets are'} past 60 days overdue</h1>
  <p class="muted" style="margin:8px 0 0">${P === 'all' ? 'Every asset Delta handles, across all lenders and investors.' : `Only the assets where ${esc(PN(P))} is ${inv ? 'an investor' : 'a lender'}, with ${inv ? 'its investment' : 'its share of the exposure'}.`} Each asset has its own Delta agent. Read on 31 October 2026; click an asset to open its case.</p></div>
- ${sees().edit ? '<a class="btn ghost" href="#new">Analyse your own file</a>' : ''}</div>
+ ${sees().edit ? '<a class="btn ghost" href="#new">Open the live data feed</a>' : ''}</div>
  ${bank ? `<div class="unitbar"><label class="small" for="unit"><b>Your desk</b></label><select id="unit">${unitsFor(P).map(u => `<option value="${u}" ${u === U ? 'selected' : ''}>${u === 'ho' ? 'Head office' : LV[unitLevel(u)] + ': ' + esc(unitName(u))}</option>`).join('')}</select>
   <span class="small muted">${ul === 0 ? 'A branch sees every account it handles.' : `Shows accounts escalated to ${LV[ul].toLowerCase()} level or higher.${below ? ` ${below} more ${below === 1 ? 'is' : 'are'} being handled at a lower level.` : ''}`}</span></div>` : ''}
  <div class="kpis">
@@ -712,7 +725,7 @@ function leversHTML(c, r) {
  const row = (L, ok) => `<label class="lev ${on.includes(L.k) ? 'sel' : ''}"><input type="checkbox" data-lev="${L.k}" ${on.includes(L.k) ? 'checked' : ''} ${sees().edit ? '' : 'disabled'}>
   <span><b>${esc(L.name)}</b>${ok ? '' : ' <span class="tag">optional</span>'}<span class="small muted" style="display:block">Fixes: ${esc(L.fix)}</span><span class="small" style="display:block;margin-top:3px">${esc(lv(L, c))}</span></span>
   <span class="num small" style="font-weight:700">${L.d ? '+' + L.d.toFixed(2) : 'risk'}<span class="muted" style="display:block;font-weight:500">${L.d ? 'DSCR' : 'control'}</span></span></label>`;
- return `<div class="grid2" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr)"><div>
+ return `<div class="grid2 g21"><div>
  <h2>Resolution package</h2><p class="muted small" style="margin-top:-6px">The Strategy Agent ticks the levers that answer this case's warning signs. Untick or add levers to build the package.</p>
  ${fit.map(L => row(L, true)).join('')}${rest.length ? `<details style="margin-top:6px"><summary class="small" style="cursor:pointer;font-weight:700">More levers (${rest.length})</summary>${rest.map(L => row(L, false)).join('')}</details>` : ''}</div>
  <div class="panel" style="position:sticky;top:80px"><h3>What the package does</h3>
@@ -725,7 +738,7 @@ function leversHTML(c, r) {
 }
 function solView(c, r) {
  const b = best(c);
- return leversHTML(c, r) + `<div class="grid2" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr);margin-top:30px"><div>
+ return leversHTML(c, r) + `<div class="grid2 g21" style="margin-top:30px"><div>
  <h2>Recovery routes compared</h2>
  <div class="legend"><span><i style="background:var(--gr)"></i>Present value at ${DISC * 100}% a year</span><span><i style="background:var(--s1)"></i>Expected recovery, % of exposure</span></div>
  <div id="opts">${optRows(c)}</div><p class="small muted">Click a route to choose it. The plan, tracking and results follow your choice.</p></div>
@@ -853,17 +866,47 @@ function scan(docs, r) {
 }
 
 /* ---------- Analyse your own file ---------- */
+/* ---------- Live data feed: every source, analysed around the clock ---------- */
+let feedTimer = null;
+function feedSources(c) {
+ const r = S.reps[c.id], st = STAT[c.id], wh = c.type === 'Warehouse', cold = /Cold/.test(c.type);
+ return [
+  {k:'Video', g:'ops', n:'CCTV and daily stock video', f:'4 cameras around the clock; stock walk-through at 06:00 daily', ev:'live', val: wh ? 'Stock counted at 06:00: 3,950 t of paddy against 5,400 t pledged' : cold ? 'Chambers in use: 6 of 8; 2 idle since 12 Oct' : `${c.kpi.label} ${c.kpi.u0}% from line activity`, bad: wh || cold || c.kpi.u0 < 60},
+  {k:'Images', g:'ops', n:'Site photos and drone', f:'Weekly drone pass; geo-tagged photos from field officers', ev:'weekly', val:'Roof, yard and machinery: no new damage since last week'},
+  {k:'PDF', g:'bank', n:'Bank files', f:'Sanction letter, loan agreement, security papers, account conduct, stock statements, stock audits', ev:'on arrival', val:`${c.docs.filter(d => d.kind !== 'borrower').length} bank files read; ${r.signals.filter(x => x.ev.some(e => c.docs[e.di].kind !== 'borrower')).length} warning signs`, bad: r.signals.length > 3},
+  {k:'CoPDF', g:'co', n:'Company files', f:'Audited accounts, auditor report, ROC filings, board minutes, DPR, vendor KYC', ev:'on arrival', val:`${c.docs.filter(d => d.kind === 'borrower').length} company files read; ${r.signals.filter(x => x.ev.some(e => c.docs[e.di].kind === 'borrower')).length} warning signs`, bad: r.signals.filter(x => x.ev.some(e => c.docs[e.di].kind === 'borrower')).length > 1},
+  {k:'ERP', g:'ops', n:'Company ERP (Tally or SAP)', f:'Sales, purchases, inventory, receivables, payroll', ev:'hourly', val:`Sales this month ₹${inr(c.exposure * .09)} Cr; receivables ₹${inr(c.exposure * .35)} Cr`},
+  {k:'Bank', g:'bank', n:'Bank feed (Account Aggregator)', f:'Every account the borrower holds, at every bank', ev:'daily', val:`${c.coll.c0}% of collections through the lending bank`, bad: c.coll.c0 < 70},
+  {k:'GST', g:'co', n:'GST returns (through a GSP)', f:'GSTR-1, GSTR-3B, e-invoices and e-way bills', ev:'on filing', val: st.gst[0], bad: st.gst[1] > 0},
+  {k:'IoT', g:'ops', n:'Meters and sensors', f: cold ? 'Power every 15 minutes; chamber temperature every minute' : 'Power every 15 minutes; machine run-hours', ev:'every 15 min', val: cold ? 'Power 260 MWh a month, down from 410' : `Power use matches ${c.kpi.u0}% utilisation`}];
+}
+const hm = d => d.toLocaleTimeString('en-IN', {hour:'2-digit', minute:'2-digit', hour12:false});
+function feedEvents(c) {
+ const src = feedSources(c), now = new Date(), at = (h, m) => { const d = new Date(now); d.setHours(h, m, 0, 0); return d; };
+ const ev = [[at(6, 0), src[0]], [at(7, 10), src[5]], [at(8, 30), src[2]], [at(9, 0), src[4]], [at(9, 45), src[3]], [at(11, 0), src[6]], [at(12, 15), src[1]]].filter(([d]) => d <= now);
+ const q = new Date(now); q.setMinutes(Math.floor(q.getMinutes() / 15) * 15, 0, 0); ev.push([q, src[7]]);
+ const h = new Date(now); h.setMinutes(0, 0, 0); ev.push([h, src[4]]);
+ return ev.sort((a, b) => b[0] - a[0]).slice(0, 8);
+}
+const evRow = (d, x) => `<div class="fev ${x.bad ? 'bad' : ''}"><span class="t">${hm(d)}</span><span><b>${esc(x.n)}</b><span class="small" style="display:block">${esc(x.val)}</span></span></div>`;
 function newView() {
- const u = S.upload;
- return `<h1>Analyse a borrower file</h1>
- <p class="muted" style="max-width:62ch">Paste documents or drop text files. The demo engine runs in your browser, so nothing leaves this page. In production the Diagnosis Agent runs on Claude, trained and exam-graded by the Delta Trainer Agent, and reads PDFs, scans and bank feeds.</p>
- <div class="grid2" style="margin-top:18px"><div class="panel"><form id="nf">
-  <label class="f" for="asset">Borrower or asset name</label><input type="text" id="asset" value="${esc(u?.asset ?? '')}" placeholder="e.g. Krishna Rice Mills Pvt Ltd">
-  <div id="dlist">${(u?.docs ?? [{name:'', kind:'lender', text:''}]).map((d, i) => docIn(d, i)).join('')}</div>
-  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn ghost" id="add">Add another document</button><button type="button" class="btn ghost" id="ex">Load an example</button></div>
-  <div class="drop" id="drop" style="margin-top:14px">Drop .txt or .json files here, or <label style="text-decoration:underline;cursor:pointer;color:var(--ink)">choose files<input type="file" id="file" multiple accept=".txt,.json,.md,text/plain,application/json" hidden></label></div>
+ const u = S.upload, list = CASES.filter(c => inCase(c, S.as));
+ if (!list.some(c => c.id === S.feedId)) S.feedId = list[0]?.id;
+ const c = CASES.find(x => x.id === S.feedId), src = feedSources(c);
+ return `<div class="casehead"><div><h1>Live data feed</h1><p class="muted" style="max-width:66ch;margin:8px 0 0">The asset is the core of the story, so its agent watches it 24 hours a day, 365 days a year. Video and images are read every day, data is pulled from the company's ERP, bank and GST, and every new PDF is read on arrival.</p></div>
+ <label class="unitbar" style="margin:0"><span class="small"><b>Asset</b></span><select id="feedasset">${list.map(x => `<option value="${x.id}" ${x.id === c.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label></div>
+ <div class="grid2 g21" style="margin-top:18px"><div><h2>${src.length} sources in three data banks feeding <span class="agt" style="font-size:15px;vertical-align:3px">${STAKE[c.id].agent}</span></h2>
+ ${[['bank','Bank files','What the lenders hold'],['co','Company files','What the borrower files and publishes'],['ops','Company ERP and operations','What is happening at the asset right now']].map(([g, h3, sub]) => `<h3 style="margin:16px 0 2px">${h3}</h3><p class="small muted" style="margin:0 0 8px">${sub}</p><div class="srcs">${src.filter(x => x.g === g).map(x => `<div class="src ${x.bad ? 'bad' : ''}"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(x.n)}</b><span class="live">${esc(x.ev)}</span></div><span class="small muted">${esc(x.f)}</span><span class="small" style="margin-top:4px"><b>Today:</b> ${esc(x.val)}</span></div>`).join('')}</div>`).join('')}</div>
+ <div class="panel"><h2 style="display:flex;align-items:center;gap:8px"><i class="pulse"></i>Agent activity today</h2><div id="fstream">${feedEvents(c).map(([d, x]) => evRow(d, x)).join('')}</div><p class="small muted">Times in your local time. Readings are sample data for the demo.</p></div></div>
+ <h2 style="margin-top:34px">Add data by hand</h2><p class="muted small" style="margin-top:-6px;max-width:70ch">Drop PDFs, site photos, facility video, ERP exports (CSV) or text. PDFs are read in your browser and nothing leaves this page. In production the same files arrive automatically, and the Vision Agent counts stock and checks condition in images and video.</p>
+ <div class="grid2" style="margin-top:12px"><div class="panel"><form id="nf">
+  <div class="drop" id="drop">Drop PDF, image, video, CSV or text files here, or <label style="text-decoration:underline;cursor:pointer;color:var(--ink)">choose files<input type="file" id="file" multiple accept=".pdf,.txt,.json,.md,.csv,image/*,video/*,application/pdf,text/plain,text/csv,application/json" hidden></label></div>
   <p id="nerr" class="small" style="color:var(--s4)"></p>
-  <button class="btn" type="submit" style="margin-top:6px">Run Diagnosis Agent</button></form></div>
+  ${S.media.length ? `<div class="media">${S.media.map(m => `<figure>${m.type.startsWith('video') ? `<video src="${m.url}" muted playsinline controls></video>` : `<img src="${m.url}" alt="">`}<figcaption class="small">${esc(m.name)}<span class="muted" style="display:block">${m.type.startsWith('video') ? 'Video' : 'Image'} · ${(m.size / 1048576).toFixed(1)} MB · queued for the Vision Agent</span></figcaption></figure>`).join('')}</div>` : ''}
+  <label class="f" for="asset">Borrower or asset name</label><input type="text" id="asset" value="${esc(u?.asset ?? '')}" placeholder="e.g. Krishna Rice Mills Pvt Ltd">
+  <div id="dlist">${(u?.docs?.length ? u.docs : [{name:'', kind:'lender', text:''}]).map((d, i) => docIn(d, i)).join('')}</div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn ghost" id="add">Add another document</button><button type="button" class="btn ghost" id="ex">Load an example</button></div>
+  <button class="btn" type="submit" style="margin-top:14px">Run Diagnosis Agent</button></form></div>
  <div class="panel" id="nout">${u?.rep ? reportHTML(u.rep) : '<div class="empty">The diagnosis appears here: RBI stage, warning signs with quotes, root causes, next actions and what is missing.</div>'}</div></div>`;
 }
 const docIn = (d, i) => `<div class="docin"><input type="text" id="dn${i}" placeholder="Document name, e.g. Stock audit report" value="${esc(d.name)}" aria-label="Document ${i + 1} name">
@@ -874,18 +917,34 @@ function readForm() {
  for (let i = 0; i < n; i++) docs.push({name: document.getElementById('dn' + i).value.trim() || `Document ${i + 1}`, kind: document.getElementById('dk' + i).value, text: document.getElementById('dt' + i).value});
  return {asset: document.getElementById('asset').value.trim(), docs};
 }
+const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+const loadPdfJs = () => window.pdfjsLib ? Promise.resolve(window.pdfjsLib) : new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = PDFJS + 'pdf.min.js'; sc.onload = () => { window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.js'; res(window.pdfjsLib); }; sc.onerror = () => rej(new Error('PDF reader could not load')); document.head.appendChild(sc); });
+async function pdfText(fl) {
+ const lib = await loadPdfJs(), pdf = await lib.getDocument({data: new Uint8Array(await fl.arrayBuffer())}).promise; let t = '';
+ for (let i = 1; i <= Math.min(pdf.numPages, 40); i++) { const tc = await (await pdf.getPage(i)).getTextContent(); t += tc.items.map(x => x.str).join(' ') + '\n'; }
+ return t.replace(/[ \t]+/g, ' ').trim();
+}
 function afterNew() {
  const f = document.getElementById('nf'), err = document.getElementById('nerr');
+ const fs = document.getElementById('feedasset'); fs.onchange = () => { S.feedId = fs.value; render(); };
+ clearInterval(feedTimer);
+ feedTimer = setInterval(() => { const box = document.getElementById('fstream'); if (!box) { clearInterval(feedTimer); return; } const c = CASES.find(x => x.id === S.feedId), src = feedSources(c), x = src[[7, 4, 0, 5][Math.floor(Math.random() * 4)]]; box.insertAdjacentHTML('afterbegin', evRow(new Date(), x)); while (box.children.length > 8) box.lastElementChild.remove(); }, 6000);
  document.getElementById('add').onclick = () => { S.upload = {...readForm(), rep: S.upload?.rep}; S.upload.docs.push({name:'', kind:'lender', text:''}); render(); };
  document.getElementById('ex').onclick = () => { const c = CASES.find(x => x.id === 'godavari'); S.upload = {asset: c.name, docs: c.docs.map(d => ({...d}))}; render(); };
- const load = files => Promise.all([...files].map(fl => fl.text().then(t => ({fl, t})))).then(list => {
-  const cur = readForm(); cur.docs = cur.docs.filter(d => d.text.trim());
-  list.forEach(({fl, t}) => {
-   try { if (/\.json$/i.test(fl.name)) { const j = JSON.parse(t); if (j.asset && !cur.asset) cur.asset = j.asset; (j.documents || []).forEach(d => cur.docs.push({name: String(d.name ?? fl.name), kind: String(d.kind ?? 'lender'), text: String(d.text ?? '')})); return; } } catch (e) { err.textContent = `${fl.name} is not valid JSON; read it as text.`; }
-   cur.docs.push({name: fl.name.replace(/\.\w+$/, ''), kind:'lender', text: t.slice(0, 20000)});
-  });
-  S.upload = cur; render();
- });
+ const load = async files => {
+  const cur = readForm(); cur.docs = cur.docs.filter(d => d.text.trim()); const notes = [];
+  for (const fl of [...files]) {
+   const base = fl.name.replace(/\.\w+$/, '');
+   try {
+    if (/^image\/|^video\//.test(fl.type)) { S.media.push({name: fl.name, type: fl.type, size: fl.size, url: URL.createObjectURL(fl)}); continue; }
+    if (fl.type === 'application/pdf' || /\.pdf$/i.test(fl.name)) { err.textContent = `Reading ${fl.name}…`; const t = await pdfText(fl); if (t.length < 20) notes.push(`${fl.name} has no text layer; production runs OCR on scans.`); else cur.docs.push({name: base, kind:'lender', text: t.slice(0, 40000)}); continue; }
+    const t = await fl.text();
+    if (/\.json$/i.test(fl.name)) { try { const j = JSON.parse(t); if (j.asset && !cur.asset) cur.asset = j.asset; (j.documents || []).forEach(d => cur.docs.push({name: String(d.name ?? fl.name), kind: String(d.kind ?? 'lender'), text: String(d.text ?? '')})); continue; } catch (e) { notes.push(`${fl.name} is not valid JSON; read it as text.`); } }
+    cur.docs.push({name: base, kind: /\.csv$/i.test(fl.name) ? 'borrower' : 'lender', text: t.slice(0, 40000)});
+   } catch (e) { notes.push(`${fl.name}: ${e.message}`); }
+  }
+  S.upload = cur; render(); document.getElementById('nerr').textContent = notes.join(' ');
+ };
  document.getElementById('file').onchange = e => load(e.target.files);
  const dz = document.getElementById('drop');
  dz.ondragover = e => { e.preventDefault(); dz.classList.add('over'); };
@@ -893,7 +952,7 @@ function afterNew() {
  dz.ondrop = e => { e.preventDefault(); dz.classList.remove('over'); load(e.dataTransfer.files); };
  f.onsubmit = e => {
   e.preventDefault(); const v = readForm(); v.docs = v.docs.filter(d => d.text.trim());
-  if (!v.docs.length) { err.textContent = 'Paste at least one document first.'; return; }
+  if (!v.docs.length) { err.textContent = S.media.length ? 'Images and video go to the Vision Agent in production; add a document or text to run a diagnosis here.' : 'Add at least one document first.'; return; }
   v.rep = diagnose(v.asset || 'Unnamed borrower', v.docs); S.upload = v;
   document.getElementById('nout').innerHTML = reportHTML(v.rep); err.textContent = '';
   if (innerWidth < 900) document.getElementById('nout').scrollIntoView({behavior:'smooth'});
