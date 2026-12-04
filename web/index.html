@@ -684,17 +684,18 @@ function route() {
  const who = document.getElementById('who');
  who.innerHTML = S.as ? `<span class="muted">Signed in:</span> <b>${esc(PN(S.as))}</b> <button class="link" id="out">Switch user</button>` : '<a class="btn" href="#signin" style="padding:7px 16px;min-height:38px">Sign in</a>';
  document.getElementById('nav-pf').hidden = !S.as;
- document.getElementById('nav-new').hidden = !S.as || !sees().edit;
+ document.getElementById('nav-new').hidden = !S.as;
  document.getElementById('nav-home').className = h === 'home' ? 'on' : '';
  if (h === 'home') { S.view = 'home'; ['nav-pf','nav-new','nav-how','nav-life'].forEach(i => document.getElementById(i).className = ''); render(); window.scrollTo(0, 0); return; }
  if (!S.as) { S.view = ['how','lifecycle'].includes(h) ? h : 'login'; ['nav-pf','nav-new'].forEach(i => document.getElementById(i).className = ''); document.getElementById('nav-how').className = S.view === 'how' ? 'on' : ''; document.getElementById('nav-life').className = S.view === 'lifecycle' ? 'on' : ''; render(); window.scrollTo(0, 0); return; }
+ if (h === 'new') { S.view = 'new'; ['nav-pf','nav-how','nav-life'].forEach(i => document.getElementById(i).className = ''); document.getElementById('nav-new').className = 'on'; render(); window.scrollTo(0, 0); return; }
  if (role() === 'official') { S.view = ['how','lifecycle'].includes(h) ? h : 'reg'; document.getElementById('nav-pf').className = S.view === 'reg' ? 'on' : ''; document.getElementById('nav-how').className = S.view === 'how' ? 'on' : ''; document.getElementById('nav-life').className = S.view === 'lifecycle' ? 'on' : ''; render(); window.scrollTo(0, 0); return; }
  if (role() === 'prospect') { const pc = c && PARTIES.find(x => x.id === S.as).shared.includes(c.id) ? c : null; S.view = ['how','lifecycle'].includes(h) ? h : pc ? 'room' : 'prospect'; if (pc) S.id = pc.id; ['nav-pf','nav-how','nav-life'].forEach(i => document.getElementById(i).className = ''); render(); window.scrollTo(0, 0); return; }
  if (c && /-room$/.test(h) && (role() === 'delta' || role() === 'lender') && inCase(c, S.as)) { S.view = 'room'; S.id = c.id; render(); window.scrollTo(0, 0); return; }
  if (role() === 'promoter' && !c && h !== 'how' && h !== 'lifecycle') c = CASES.find(x => x.id === PARTIES.find(p => p.id === S.as).asset);
  if (c && !inCase(c, S.as)) c = null;
  if (c) { S.view = 'case'; if (S.id !== c.id) { S.id = c.id; S.step = 0; } if (!sees().steps.includes(S.step)) S.step = 0; }
- else S.view = h === 'how' || h === 'lifecycle' || (h === 'new' && sees().edit) ? h : 'portfolio';
+ else S.view = h === 'how' || h === 'lifecycle' || h === 'new' ? h : 'portfolio';
  document.getElementById('nav-pf').className = S.view === 'portfolio' || S.view === 'case' ? 'on' : '';
  document.getElementById('nav-new').className = S.view === 'new' ? 'on' : '';
  document.getElementById('nav-how').className = S.view === 'how' ? 'on' : '';
@@ -818,7 +819,7 @@ function portfolioView() {
  }, 0);
  return `<div class="casehead"><div><h1>${P === 'all' ? '' : esc(PN(P)) + ': '}${late.length} of ${rows.length} ${rows.length === 1 ? 'asset is' : 'assets are'} past 60 days overdue</h1>
  <p class="muted" style="margin:8px 0 0">${P === 'all' ? 'Every asset Delta handles, across all lenders and investors.' : `Only the assets where ${esc(PN(P))} is ${inv ? 'an investor' : 'a lender'}, with ${inv ? 'its investment' : 'its share of the exposure'}.`} Each asset has its own Delta agent. Read on 31 October 2026; click an asset to open its case.</p></div>
- ${sees().edit ? '<a class="btn ghost" href="#new">Open the live data feed</a>' : ''}</div>
+ <a class="btn ghost" href="#new">Open the live data feed</a></div>
  ${bank ? `<div class="unitbar"><label class="small" for="unit"><b>Your desk</b></label><select id="unit">${unitsFor(P).map(u => `<option value="${u}" ${u === U ? 'selected' : ''}>${u === 'ho' ? 'Head office' : LV[unitLevel(u)] + ': ' + esc(unitName(u))}</option>`).join('')}</select>
   <span class="small muted">${ul === 0 ? 'A branch sees every account it handles.' : `Shows accounts escalated to ${LV[ul].toLowerCase()} level or higher.${below ? ` ${below} more ${below === 1 ? 'is' : 'are'} being handled at a lower level.` : ''}`}</span></div>` : ''}
  <div class="kpis">
@@ -1103,7 +1104,7 @@ const missing = (c, g) => DOCLIST.find(x => x[0] === g)[2].map(d => [d, docStatu
 function docChecklist(c) {
  const lab = {ok:'Received, read', due:'Awaited', late:'Overdue'}, sent = S.sent || {};
  const rows = DOCLIST.map(([g, h, docs]) => { const st = docs.map(d => [d, docStatus(c.id, d)]), n = st.filter(x => x[1] === 'ok').length, miss = docs.length - n, sk = c.id + ':' + g;
-  return `<div class="dck"><div class="dckh"><b>${h}</b><span class="small ${n === docs.length ? 'okc' : 'muted'}">${n} of ${docs.length} received</span></div><ul>${st.map(([d, k]) => `<li class="${k}"><i>${k === 'ok' ? '✓' : k === 'late' ? '!' : '○'}</i><span>${esc(d)}</span><em>${lab[k]}</em></li>`).join('')}</ul>${miss ? `<div class="dflag"><span>⚑ ${miss} missing, flagged</span>${sent[sk] ? `<span class="small okc" id="ds-${g}">Reminder sent ${hm(sent[sk])}</span>` : `<button class="btn ghost sm" data-mail="${g}" id="ds-${g}">Email reminder</button>`}</div>` : ''}</div>`; });
+  return `<div class="dck"><div class="dckh"><b>${h}</b><span class="small ${n === docs.length ? 'okc' : 'muted'}">${n} of ${docs.length} received</span></div><ul>${st.map(([d, k]) => `<li class="${k}"><i>${k === 'ok' ? '✓' : k === 'late' ? '!' : '○'}</i><span>${esc(d)}</span><em>${lab[k]}</em></li>`).join('')}</ul>${miss ? `<div class="dflag"><span>⚑ ${miss} missing, flagged</span>${sent[sk] ? `<span class="small okc" id="ds-${g}">Reminder sent ${hm(sent[sk])}</span>` : sees().edit ? `<button class="btn ghost sm" data-mail="${g}" id="ds-${g}">Email reminder</button>` : `<span class="small muted">Delta is chasing</span>`}</div>` : ''}</div>`; });
  const all = DOCLIST.reduce((a, x) => a + x[2].length, 0), got = DOCLIST.reduce((a, [, , d]) => a + d.filter(x => docStatus(c.id, x) === 'ok').length, 0);
  return `<h2 style="margin-top:34px">Document checklist</h2><p class="muted small" style="margin-top:-6px;max-width:72ch">Every document the agent expects in each data bank, and whether it has arrived. ${got} of ${all} are in; <b style="color:var(--or)">${all - got} missing documents are flagged</b>. For each data bank the agent emails the department head who owns the missing papers, with the others who need to know on copy, and chases until they arrive. Anything that does not fit a list is filed under Miscellaneous and read like the rest. Statuses and contacts are sample data for the demo.</p><div class="dcks">${rows.join('')}</div><div id="mailbox"></div>`;
 }
@@ -1127,8 +1128,10 @@ function stressBand(c) {
  return `<div class="sband" style="--hc:${h.v}"><div class="sbig"><span class="small">${h.inStress ? 'Days in stress' : 'Days to stress'}</span><b>${h.days ?? '180+'}</b><span class="small">${h.inStress ? `days past due today; first warning sign about ${first} days ago` : h.k ? 'agent estimate from the live feed, if nothing changes' : 'no stress expected in the next 180 days'}</span></div>
  <div class="sinfo"><div>${hpill(c)}</div><p class="small" style="margin:8px 0 6px">${h.k === 0 ? 'Every feed is in line with the plan. The agent keeps reading.' : h.k === 1 ? 'Early signs only. The agent watches these sources more often and tells the branch.' : h.k === 2 ? 'Close to stress. The agent alerts the lenders now so they can act before a payment is missed.' : h.k === 3 ? 'Stressed (SMA). The agent prepares the diagnosis and the solution package, and escalates as per the bank\'s norms.' : 'NPA. The agent supports the resolution: buyers, equity, debt or NCLT.'} ${r.signals.length} warning sign${r.signals.length === 1 ? '' : 's'} in the feed.</p>${hlegend()}</div></div>`;
 }
+const feedList = () => role() === 'official' ? CASES : role() === 'prospect' ? CASES.filter(c => PARTIES.find(x => x.id === S.as).shared.includes(c.id)) : CASES.filter(c => inCase(c, S.as));
+const myKind = () => ({lender:'lender', delta:'lender', investor:'investor', promoter:'borrower', official:'field', prospect:'investor'})[role()] || 'lender';
 function newView() {
- const u = S.upload, list = CASES.filter(c => inCase(c, S.as));
+ const u = S.upload, list = feedList();
  if (!list.some(c => c.id === S.feedId)) S.feedId = list[0]?.id;
  const c = CASES.find(x => x.id === S.feedId), src = feedSources(c);
  return `<div class="casehead"><div><h1>Live data feed</h1><p class="muted" style="max-width:66ch;margin:8px 0 0">The asset is the core of the story, so its agent watches it 24 hours a day, 365 days a year. Video and images are read every day, data is pulled from the company's ERP, bank and GST, and every new PDF is read on arrival.</p></div>
@@ -1139,13 +1142,13 @@ function newView() {
  ${[['bank','Bank files','What the lenders hold'],['co','Company files','What the borrower keeps and publishes'],['stat','Statutory filings','GST, ROC, income tax and TDS, pulled from the government systems'],['ops','Company ERP and operations','What is happening at the asset right now'],['misc','Miscellaneous','Courts, credit bureaus, insurance, licences and the news']].map(([g, h3, sub]) => `<h3 style="margin:16px 0 2px">${h3}</h3><p class="small muted" style="margin:0 0 8px">${sub}</p><div class="srcs">${src.filter(x => x.g === g).map(x => `<div class="src ${x.bad ? 'bad' : ''}"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(x.n)}</b><span class="live">${esc(x.ev)}</span></div><span class="small muted">${esc(x.f)}</span><span class="small" style="margin-top:4px"><b>Today:</b> ${esc(x.val)}</span></div>`).join('')}</div>`).join('')}</div>
  <div class="panel"><h2 style="display:flex;align-items:center;gap:8px"><i class="pulse"></i>Agent activity today</h2><div id="fstream">${feedEvents(c).map(([d, x]) => evRow(d, x)).join('')}</div><p class="small muted">Times in your local time. Readings are sample data for the demo.</p></div></div>
  ${docChecklist(c)}
- <h2 style="margin-top:34px">Add data by hand</h2><p class="muted small" style="margin-top:-6px;max-width:70ch">Drop PDFs, site photos, facility video, ERP exports (CSV) or text. PDFs are read in your browser and nothing leaves this page. In production the same files arrive automatically, and the Vision Agent counts stock and checks condition in images and video.</p>
+ <h2 style="margin-top:34px">Add your inputs</h2><p class="muted small" style="margin-top:-6px;max-width:70ch">Every party can feed the agent: ${esc(PN(S.as))} adds files here and they are tagged with its name. Drop PDFs, site photos, facility video, ERP exports (CSV) or text. PDFs are read in your browser and nothing leaves this page. In production the same files arrive automatically, and the Vision Agent counts stock and checks condition in images and video.</p>
  <div class="grid2" style="margin-top:12px"><div class="panel"><form id="nf">
   <div class="drop" id="drop">Drop PDF, image, video, CSV or text files here, or <label style="text-decoration:underline;cursor:pointer;color:var(--ink)">choose files<input type="file" id="file" multiple accept=".pdf,.txt,.json,.md,.csv,image/*,video/*,application/pdf,text/plain,text/csv,application/json" hidden></label></div>
   <p id="nerr" class="small" style="color:var(--s4)"></p>
   ${S.media.length ? `<div class="media">${S.media.map(m => `<figure>${m.type.startsWith('video') ? `<video src="${m.url}" muted playsinline controls></video>` : `<img src="${m.url}" alt="">`}<figcaption class="small">${esc(m.name)}<span class="muted" style="display:block">${m.type.startsWith('video') ? 'Video' : 'Image'} · ${(m.size / 1048576).toFixed(1)} MB · queued for the Vision Agent</span></figcaption></figure>`).join('')}</div>` : ''}
   <label class="f" for="asset">Borrower or asset name</label><input type="text" id="asset" value="${esc(u?.asset ?? '')}" placeholder="e.g. Krishna Rice Mills Pvt Ltd">
-  <div id="dlist">${(u?.docs?.length ? u.docs : [{name:'', kind:'lender', text:''}]).map((d, i) => docIn(d, i)).join('')}</div>
+  <div id="dlist">${(u?.docs?.length ? u.docs : [{name:'', kind:myKind(), text:''}]).map((d, i) => docIn(d, i)).join('')}</div>
   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn ghost" id="add">Add another document</button><button type="button" class="btn ghost" id="ex">Load an example</button></div>
   <button class="btn" type="submit" style="margin-top:14px">Run Diagnosis Agent</button></form></div>
  <div class="panel" id="nout">${u?.rep ? reportHTML(u.rep) : '<div class="empty">The diagnosis appears here: RBI stage, warning signs with quotes, root causes, next actions and what is missing.</div>'}</div></div>`;
@@ -1177,7 +1180,7 @@ function afterNew() {
  wire();
  clearInterval(feedTimer);
  feedTimer = setInterval(() => { const box = document.getElementById('fstream'); if (!box) { clearInterval(feedTimer); return; } const c = CASES.find(x => x.id === S.feedId), src = feedSources(c), x = src[[10, 4, 0, 5, 14, 11][Math.floor(Math.random() * 6)]]; box.insertAdjacentHTML('afterbegin', evRow(new Date(), x)); while (box.children.length > 8) box.lastElementChild.remove(); }, 6000);
- document.getElementById('add').onclick = () => { S.upload = {...readForm(), rep: S.upload?.rep}; S.upload.docs.push({name:'', kind:'lender', text:''}); render(); };
+ document.getElementById('add').onclick = () => { S.upload = {...readForm(), rep: S.upload?.rep}; S.upload.docs.push({name:'', kind:myKind(), text:''}); render(); };
  document.getElementById('ex').onclick = () => { const c = CASES.find(x => x.id === 'godavari'); S.upload = {asset: c.name, docs: c.docs.map(d => ({...d}))}; render(); };
  const load = async files => {
   const cur = readForm(); cur.docs = cur.docs.filter(d => d.text.trim()); const notes = [];
