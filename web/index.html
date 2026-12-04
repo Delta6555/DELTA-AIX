@@ -168,6 +168,7 @@ ul.clean li{margin:3px 0}
 .fbbtn{position:fixed;right:16px;bottom:16px;z-index:40;border:0;border-radius:999px;padding:11px 18px;background:var(--or);color:#fff;font:800 14px Manrope,system-ui,sans-serif;box-shadow:0 6px 18px color-mix(in srgb,var(--ink) 22%,transparent);cursor:pointer}
 .fbd{border:1px solid var(--line);border-radius:16px;padding:20px;max-width:min(520px,calc(100vw - 32px));width:100%;background:var(--card);color:var(--ink)}
 .fbd::backdrop{background:color-mix(in srgb,var(--ink) 35%,transparent)}.fbd textarea,.fbd input,.fbd select{width:100%;box-sizing:border-box}
+.apdocs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 14px}.apdocs span{display:inline-flex;align-items:baseline;gap:6px;padding:5px 10px;border-radius:999px;background:var(--grsoft);font-size:12.5px;color:var(--ink)}.apdocs b{font-size:13.5px;color:var(--gr)}
 .npap{margin-top:16px;border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
 .npay{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
 .npay>div{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--s4) var(--r),var(--card));border:2px solid transparent}
@@ -555,8 +556,8 @@ const LIFE = {
  coastal:{sanc:'Aug 2021', disb:'Sep 2021 to Feb 2022', ops:'Mar 2022 to Aug 2026', stress:'Sep 2026', mat:'Aug 2030'},
  deccan:{sanc:'Feb 2019', disb:'Mar 2019 to Mar 2020', ops:'Apr 2020 to May 2026', stress:'Jun 2026', mat:'Feb 2029'}};
 const PHASES = [
- {h:'Project appraisal', ag:'Appraisal Agent',
-  does:['Reads the DPR, CIM, audited accounts, bank statements (Account Aggregator), GST, ROC filings and promoter KYC.','Checks projections against sector data and the borrower\'s own history; values the security.','Proposes covenants, a disbursement schedule and the early warning baseline the loan will be watched against.'],
+ {h:'Project appraisal', ag:'Appraisal Agent', docs:[['DPR','Detailed project report'],['CIM','Credit information memorandum'],['KYC','Promoter, company and guarantors'],['TEA','Techno-economic appraisal'],['SIA','Social impact assessment']],
+  does:['Reads the five appraisal documents: DPR, CIM, KYC, techno-economic appraisal (TEA) and social impact assessment (SIA), plus audited accounts, bank statements (Account Aggregator), GST and ROC filings.','Checks the DPR and TEA projections against sector data and the borrower\'s own history; tests the SIA for land, environment and community risks; values the security.','Proposes covenants, a disbursement schedule and the early warning baseline the loan will be watched against.'],
   gets:['Appraisal note with every figure traced to its source','Red flags before sanction','Covenant and monitoring plan'],
   res:['Turnaround time to sanction','Red flags caught before sanction','Loans that later slip to SMA, by appraisal score']},
  {h:'Sanction', ag:'Sanction Agent',
@@ -589,7 +590,7 @@ function lifeView() {
  return `<h1>From project appraisal to the last repayment</h1><p class="muted" style="max-width:68ch">Delta AIx is not only for loans in trouble. An agent joins each loan at project appraisal and stays with the asset until it is repaid, so stress is caught early and most accounts never need a rescue. The stressed-asset desk in this app is phase 5.</p>
  <div class="life big5">${PHASES.map((p, i) => `<button class="lf ${i === 4 ? 'now' : 'done'}" data-ph="${i}"><b>${i + 1}. ${p.h}</b><span>${p.ag}</span></button>`).join('')}</div>
  <div class="stg">${PHASES.map((p, i) => `<section class="stage-row" id="ph${i}"><div class="sh"><span class="sn">${i + 1}</span><div><h2 style="margin:0">${p.h}</h2><div class="small muted">${esc(p.ag)}</div></div></div>
-  <div class="cols"><div><h3>What the agent does</h3>${li(p.does)}</div><div><h3>What the lender receives</h3>${li(p.gets)}</div>
+  <div class="cols"><div>${p.docs ? `<h3>Documents appraised</h3><div class="apdocs">${p.docs.map(([k, n]) => `<span><b>${k}</b>${esc(n)}</span>`).join('')}</div>` : ''}<h3>What the agent does</h3>${li(p.does)}</div><div><h3>What the lender receives</h3>${li(p.gets)}</div>
   <div class="resbox"><h3>Results you can measure</h3>${li(p.res)}${p.link ? '<p class="small" style="margin:4px 0 0"><a href="#how">See the six stages in detail</a></p>' : ''}</div></div></section>`).join('')}</div>
  <p class="small muted">The same asset agent, data connections and evidence trail carry through every phase, so what was promised at sanction is checked against what happens on the ground.</p>`;
 }
