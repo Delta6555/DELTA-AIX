@@ -1,0 +1,618 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Delta AIx Stressed Asset Desk</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Delta AIx demo: AI agents that diagnose, resolve and track stressed loan assets. All data is fictitious.">
+<link rel="icon" href="delta_logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a lender's credit-monitoring desk, shown to bank and ARC credit teams
+   IDEA the account review file a credit officer opens, run by agents through Delta's six stages
+   PICTURE the DPD track (SMA bands) for the portfolio; in a case, the borrower's documents with the agent's evidence marked
+   COLOUR white ground, near-black ink, Delta orange leads, Delta green for recovery, SMA stage ramp
+   TYPE Manrope 800 for titles and figures, Manrope for text
+   LAYOUT title + key figures across the top, DPD rows full width; case = stepper, then documents beside the report; phone stacks */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#14120f);--soft:light-dark(#f6f4f0,#1d1a16);--card:light-dark(#ffffff,#1a1814);
+--ink:light-dark(#1d1a17,#f1ede6);--muted:light-dark(#655e56,#a9a197);--line:light-dark(#e6e0d7,#34302a);
+--or:light-dark(#d9650f,#f08a35);--orsoft:light-dark(#fdeedf,#3a2614);--gr:light-dark(#3f8a1f,#7cc451);--grsoft:light-dark(#e8f4df,#1f3317);
+--s0:light-dark(#3f8a1f,#7cc451);--s1:light-dark(#d9a400,#e7c04a);--s2:light-dark(#e0761c,#f0913f);--s3:light-dark(#c8461a,#ec6a3c);--s4:light-dark(#9b1c1c,#e05555);
+--mark:light-dark(#ffe2c2,#5a3512)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+header.top{border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+header.top .wrap{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-block:10px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+.brand img{height:38px;width:auto;background:#fff;border-radius:6px;padding:2px}
+.brand b{font-weight:800;font-size:19px;letter-spacing:-.01em}
+.brand span{color:var(--muted);font-size:14px}
+nav{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+nav a{padding:9px 14px;border-radius:999px;text-decoration:none;color:var(--ink);font-weight:600;font-size:15px}
+nav a.on{background:var(--ink);color:var(--bg)}
+nav a:hover:not(.on){background:var(--soft)}
+.demo{background:var(--orsoft);font-size:14px}
+.demo .wrap{padding-block:7px}
+h1{font-size:clamp(28px,4vw,42px);line-height:1.08;letter-spacing:-.02em;margin:0;font-weight:800}
+h2{font-size:22px;letter-spacing:-.01em;margin:0 0 12px;font-weight:800}
+h3{font-size:17px;margin:0 0 8px;font-weight:700}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+main{padding-block:28px 56px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:12px;margin:22px 0}
+.kpi{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--card)}
+.kpi .v{font-size:26px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+.kpi .u{font-size:14px;color:var(--muted)}
+.kpi.hi{background:var(--grsoft);border-color:transparent}
+.kpi.hi .v{color:var(--gr)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th{font-size:13px;color:var(--muted);font-weight:600;text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr.row{cursor:pointer}
+tr.row:hover td{background:var(--soft)}
+.nm{font-weight:700}
+.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.track{position:relative;height:26px;border-radius:6px;overflow:hidden;display:flex;min-width:180px}
+.track i{display:block;height:100%;opacity:.3}
+.track b{position:absolute;top:50%;width:16px;height:16px;border-radius:50%;transform:translate(-50%,-50%);border:3px solid var(--bg);box-shadow:0 0 0 1px var(--ink)}
+.scale{display:flex;font-size:13px;color:var(--muted);min-width:180px}
+.scale span{flex:0 0 auto}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:700;color:#fff;white-space:nowrap}
+.tag{display:inline-block;padding:2px 8px;border-radius:6px;font-size:13px;background:var(--soft);color:var(--muted);white-space:nowrap}
+.btn{text-decoration:none;display:inline-flex;align-items:center;font:inherit;font-weight:700;font-size:15px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;cursor:pointer;min-height:44px}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn:hover{opacity:.88}
+.btn:focus-visible,nav a:focus-visible,.step:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;margin:22px 0 26px;position:relative}
+.step{background:none;border:0;font:inherit;color:var(--muted);cursor:pointer;padding:0 4px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;position:relative;text-align:center;min-height:44px}
+.step::before{content:"";position:absolute;top:17px;left:0;right:0;height:2px;background:var(--line);z-index:0}
+.step:first-child::before{left:50%}.step:last-child::before{right:50%}
+.step .dot{width:36px;height:36px;border-radius:50%;border:2px solid var(--line);background:var(--bg);display:grid;place-items:center;font-weight:800;position:relative;z-index:1}
+.step .lb{font-size:14px;font-weight:600;line-height:1.2}
+.step.done .dot{border-color:var(--or);color:var(--or)}
+.step.on{color:var(--ink)}
+.step.on .dot{background:var(--or);border-color:var(--or);color:#fff}
+.casehead{display:flex;gap:16px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap}
+.facts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:22px;align-items:start}
+.panel{border:1px solid var(--line);border-radius:14px;padding:18px;background:var(--card)}
+.doc{border-left:3px solid var(--line);padding:4px 0 4px 14px;margin:0 0 16px}
+.doc h4{margin:0 0 4px;font-size:15px}
+.doc p{margin:0;font-size:15px}
+.doc .s{transition:background .3s}
+.doc .s.scan{background:var(--soft)}
+mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 2px}
+mark sup{font-size:11px;font-weight:800;color:var(--or);margin-left:2px}
+.report .top3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.report .top3>div{background:var(--soft);border-radius:10px;padding:10px 12px}
+.report .top3 .v{font-size:24px;font-weight:800;letter-spacing:-.02em}
+.sig{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;padding:10px 0;border-top:1px solid var(--line)}
+.sig .n{width:24px;height:24px;border-radius:50%;background:var(--orsoft);color:var(--or);font-weight:800;font-size:13px;display:grid;place-items:center}
+.sig .q{display:block;font-size:14px;color:var(--muted);margin-top:2px}
+.sev{font-size:12px;font-weight:700;text-transform:none;margin-left:6px}
+.sev.high{color:var(--s4)}.sev.medium{color:var(--s2)}
+ul.clean{margin:6px 0 14px;padding-left:20px}
+ul.clean li{margin:3px 0}
+.agentbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.agentbar .st{font-size:14px;color:var(--muted)}
+.opt{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px;border:1px solid var(--line);border-radius:12px;margin-bottom:10px;cursor:pointer;background:var(--card)}
+.opt.sel{border-color:var(--or);box-shadow:0 0 0 1px var(--or)}
+.opt .bar{height:26px;background:var(--soft);border-radius:6px;position:relative;overflow:hidden}
+.opt .bar i{position:absolute;inset:0 auto 0 0;background:var(--s1);opacity:.85}
+.opt .bar i.pv{background:var(--gr);opacity:1}
+.opt .val{font-weight:800;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+.opt .why{font-size:14px;color:var(--muted)}
+.rec{display:inline-block;background:var(--gr);color:#fff;font-size:12px;font-weight:800;border-radius:6px;padding:1px 7px;margin-left:6px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--muted);margin:4px 0 14px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.clock{position:sticky;top:calc(env(safe-area-inset-top,0px) + 62px);z-index:4;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.clock b{white-space:nowrap}
+.clock input{flex:1 1 220px;accent-color:var(--or);height:32px}
+.ms{display:grid;grid-template-columns:4.5em 22px minmax(0,1fr) auto;gap:10px;align-items:start;padding:9px 0;border-top:1px solid var(--line)}
+.ms .w{font-weight:800;white-space:nowrap;color:var(--muted)}
+.ms .c{width:20px;height:20px;border-radius:50%;border:2px solid var(--line);margin-top:3px}
+.ms.done .c{background:var(--gr);border-color:var(--gr)}
+.ms.done .w{color:var(--ink)}
+.who{font-size:13px;color:var(--muted);white-space:nowrap}
+.fig{position:relative;height:260px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Manrope,system-ui,sans-serif;fill:var(--muted);paint-order:stroke;stroke:var(--card);stroke-width:4px}
+.log{font-size:15px}
+.log div{padding:7px 0;border-top:1px solid var(--line)}
+.log b{color:var(--or);margin-right:6px}
+.big{font-size:clamp(34px,5vw,54px);font-weight:800;letter-spacing:-.03em;line-height:1.05;color:var(--gr)}
+.db{display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.db .ln{position:relative;height:22px}
+.db .ln s{position:absolute;top:10px;height:3px;background:var(--line)}
+.db .ln b{position:absolute;top:3px;width:16px;height:16px;border-radius:50%;transform:translateX(-50%)}
+textarea,input[type=text],select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+textarea{min-height:110px;resize:vertical}
+label.f{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:18px;text-align:center;color:var(--muted)}
+.drop.over{border-color:var(--or);background:var(--orsoft)}
+.docin{display:grid;grid-template-columns:minmax(0,1fr) 10em;gap:8px;margin-top:14px}
+footer{border-top:1px solid var(--line);padding-block:20px;font-size:14px;color:var(--muted)}
+.empty{padding:30px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px}
+@media(max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){
+ .steps{grid-template-columns:repeat(6,minmax(92px,1fr));overflow-x:auto;scroll-snap-type:x proximity}.step{scroll-snap-align:center}.steps .lb{font-size:13px}
+ .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.kpi{padding:12px}.kpi .v{font-size:21px}
+ .casehead>div:last-child{text-align:left!important}
+ .opt{grid-template-columns:minmax(0,1fr) auto}.opt .bar{grid-column:1/-1;grid-row:2}
+ .db{grid-template-columns:minmax(0,1fr) auto}.db .ln{grid-column:1/-1;grid-row:2}
+ .report .top3 .v{font-size:20px}
+ .brand span{display:none}
+ .clock{top:calc(env(safe-area-inset-top,0px) + 104px)}
+ table.pf thead{display:none}
+ table.pf tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:12px 0;border-bottom:1px solid var(--line)}
+ table.pf td{border:0;padding:0}
+ table.pf td.tk{grid-column:1/-1}
+ table.pf td.hide{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+ <a class="brand" href="#portfolio"><img src="delta_logo.png" alt="Delta"><b>Delta AIx</b><span>Stressed Asset Desk</span></a>
+ <nav><a href="#portfolio" id="nav-pf">Portfolio</a><a href="#new" id="nav-new">Analyse a file</a><a href="#how" id="nav-how">How it works</a></nav>
+</div></header>
+<div class="demo"><div class="wrap"><b>Demo.</b> Every company, person and figure here is made up for illustration. No real borrower data. Not a credit decision.</div></div>
+<main class="wrap" id="app"><p class="muted">Loading the desk…</p></main>
+<footer><div class="wrap">Delta AIx is the agentic AI platform of Delta Tri P Ltd. Money is shown in ₹ crore with USD million at ₹92.7968 per USD (RBI reference rate, 23 Nov 2026). Recovery and present-value figures are illustrative estimates; fee terms are shared only after an NDA.</div></footer>
+<script>
+{
+const RATE = 92.7968, DISC = 0.12;
+const STAGES = ['Standard','SMA-0','SMA-1','SMA-2','NPA'];
+const SCOL = {'Standard':'var(--s0)','SMA-0':'var(--s1)','SMA-1':'var(--s2)','SMA-2':'var(--s3)','NPA':'var(--s4)'};
+const STEPS = ['Diagnosis','Solutions','Resolution plan','Implementation','Follow-up','Results'];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inr = (v, d) => v.toLocaleString('en-IN', {maximumFractionDigits: d ?? (v < 10 ? 2 : 1)});
+const usd = v => (v / RATE * 10).toLocaleString('en-US', {maximumFractionDigits: 2});
+const money = v => `₹${inr(v)} Cr ≈ USD ${usd(v)} Mn`;
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const ease = t => 1 - (1 - clamp(t)) ** 2;
+const stageOf = d => d == null || d <= 0 ? 'Standard' : d <= 30 ? 'SMA-0' : d <= 60 ? 'SMA-1' : d <= 90 ? 'SMA-2' : 'NPA';
+const pill = st => `<span class="pill" style="background:${SCOL[st]}">${st}</span>`;
+
+/* ---------- Sample portfolio (fictitious) ---------- */
+const CASES = [
+ {id:'sunrise', name:'Sunrise Textiles Pvt Ltd', place:'Tiruppur, Tamil Nadu', type:'Plant', pilot:'Pilot 1: manufacturing plant', exposure:30, facility:'Cash credit ₹18 Cr, term loan ₹12 Cr',
+  kpi:{label:'Capacity utilisation', u0:58, uT:82}, coll:{c0:64, cT:100},
+  docs:[
+   {name:'Lender account conduct note', kind:'lender', text:'Cash credit limit Rs 18 Cr and term loan Rs 12 Cr. The term loan instalment is 45 days past due as on 31 October 2026. Two cheques issued to yarn suppliers were returned unpaid for insufficient funds in October 2026.'},
+   {name:'Stock statements register', kind:'lender', text:'The September 2026 stock statement was received on 28 October 2026, nearly a month late. The October 2026 statement is pending.'},
+   {name:'Audited accounts FY26 summary', kind:'borrower', text:'Revenue grew 6% to Rs 96 Cr. Debtor days rose from 74 to 118 over the year. Inventory is broadly flat.'},
+   {name:'Field visit note', kind:'field', text:'Two of five knitting lines were idle on 29 October 2026. The plant ran at 58% capacity utilisation in October against 81% a year earlier.'}],
+  options:[['restructure',96,9],['stepin',93,12],['ots',70,4],['sarfaesi',48,24]]},
+ {id:'kaveri', name:'Kaveri Agro Foods Ltd', place:'Mysuru, Karnataka', type:'Agri-processing', pilot:'Pilot 3: agri-processing unit', exposure:40, facility:'Term loan ₹40 Cr',
+  kpi:{label:'Capacity utilisation', u0:41, uT:74}, coll:{c0:55, cT:95},
+  docs:[
+   {name:'Lender account conduct note', kind:'lender', text:'Term loan of Rs 40 Cr. Interest is 72 days past due as on 31 October 2026. The account was regular until June 2026.'},
+   {name:"Auditor's report FY26", kind:'borrower', text:"Without qualifying our opinion, we draw attention to Note 31, which indicates a material uncertainty that may cast significant doubt on the company's ability to continue as a going concern."},
+   {name:'Notes to accounts FY26', kind:'borrower', text:'Note 34: During the year the company advanced Rs 9.5 Cr to Kaveri Cold Storage LLP, a related party in which a promoter is a designated partner. No interest is charged.'},
+   {name:'ROC filings (MCA)', kind:'borrower', text:'Form DIR-12 filed on 12 September 2026: the Chief Financial Officer resigned with effect from 31 August 2026.'},
+   {name:'GST return status', kind:'borrower', text:'GSTR-3B for July, August and September 2026 was filed late, and GST of Rs 1.4 Cr remains unpaid.'}],
+  options:[['stepin',84,15],['restructure',72,12],['arc',46,6],['ibc',34,30]]},
+ {id:'godavari', name:'Godavari Agri Warehousing Pvt Ltd', place:'Rajahmundry, Andhra Pradesh', type:'Warehouse', pilot:'Pilot 2: warehouse with pledged stock', exposure:22, facility:'Term loan ₹14 Cr, warehouse receipt finance ₹8 Cr',
+  kpi:{label:'Warehouse occupancy', u0:52, uT:84}, coll:{c0:60, cT:100},
+  docs:[
+   {name:'Lender account conduct note', kind:'lender', text:'Term loan Rs 14 Cr and warehouse receipt finance limit Rs 8 Cr. The term loan is 67 days past due as on 31 October 2026. Two ECS mandates for lease receipts were returned unpaid in September 2026.'},
+   {name:'Collateral manager report Q2 FY27', kind:'field', text:'Physical verification on 18 October 2026 found 3,950 tonnes of paddy against 5,400 tonnes recorded in warehouse receipts pledged to the bank, a shortfall of 1,450 tonnes.'},
+   {name:'Occupancy register', kind:'borrower', text:'Occupancy of the 40,000 tonne facility fell from 86% in April 2026 to 52% in October 2026 after two anchor clients moved to a competitor.'},
+   {name:'Insurance status', kind:'lender', text:'The fire and burglary policy on stored stock lapsed on 30 September 2026 and has not been renewed.'},
+   {name:'ROC filings (MCA)', kind:'borrower', text:'Form ADT-3 filed on 5 October 2026: the statutory auditor resigned citing non-receipt of information.'}],
+  options:[['stepin',81,12],['ots',62,4],['sarfaesi',44,20],['ibc',31,30]]},
+ {id:'nilgiri', name:'Nilgiri Cold Chain Pvt Ltd', place:'Coimbatore, Tamil Nadu', type:'Cold store', pilot:'Watchlist', exposure:8, facility:'Working capital term loan ₹8 Cr',
+  kpi:{label:'Cold-room utilisation', u0:55, uT:86}, coll:{c0:58, cT:100},
+  docs:[
+   {name:'Lender account conduct note', kind:'lender', text:'Working capital term loan of Rs 8 Cr. The October 2026 instalment is overdue by 18 days. Credits in the account fell 40% from July to October 2026.'},
+   {name:'Stock audit report Q2 FY27', kind:'field', text:'Physical verification on 20 October 2026 found frozen stock of Rs 3.1 Cr against Rs 4.6 Cr declared, a shortfall of Rs 1.5 Cr.'},
+   {name:'Field visit note', kind:'field', text:'Power consumption at the Coimbatore plant dropped from 410 MWh to 260 MWh a month. The manager said two chambers are idle. Customer invoices show that collections are now routed through another bank.'}],
+  options:[['restructure',97,6],['stepin',94,9],['ots',75,3],['sarfaesi',55,20]]},
+ {id:'coastal', name:'Coastal Seafoods Exports Pvt Ltd', place:'Visakhapatnam, Andhra Pradesh', type:'Processing plant', pilot:'Watchlist', exposure:35, facility:'Packing credit ₹25 Cr, term loan ₹10 Cr',
+  kpi:{label:'Capacity utilisation', u0:38, uT:70}, coll:{c0:62, cT:100},
+  docs:[
+   {name:'Lender account conduct note', kind:'lender', text:'Packing credit Rs 25 Cr and term loan Rs 10 Cr. The term loan is 38 days past due as on 31 October 2026.'},
+   {name:'Stock statements register', kind:'lender', text:'No stock statement has been submitted for August, September or October 2026 despite reminders.'},
+   {name:'Management accounts H1 FY27', kind:'borrower', text:'Export receivables outstanding beyond 180 days rose to Rs 9 Cr. Capacity utilisation of the processing plant fell to 38% from 71% a year earlier.'},
+   {name:'Statutory dues status', kind:'borrower', text:'Provident fund contributions for August and September 2026 were deposited late, with penal damages.'}],
+  options:[['stepin',90,12],['restructure',86,9],['arc',50,6],['ibc',36,30]]},
+ {id:'deccan', name:'Deccan Polymers Ltd', place:'Hyderabad, Telangana', type:'Plant', pilot:'Watchlist', exposure:75, facility:'Term loan ₹55 Cr, cash credit ₹20 Cr',
+  kpi:{label:'Capacity utilisation', u0:31, uT:63}, coll:{c0:45, cT:90},
+  docs:[
+   {name:'Lender account conduct note', kind:'lender', text:'Term loan Rs 55 Cr and cash credit Rs 20 Cr. The term loan is 104 days past due as on 31 October 2026. ECS mandates for the August and September instalments were dishonoured.'},
+   {name:"Auditor's report FY26", kind:'borrower', text:'We draw attention to an emphasis of matter on the recoverability of trade advances of Rs 14 Cr.'},
+   {name:'Notes to accounts FY26', kind:'borrower', text:'Advances of Rs 14 Cr were given to Deccan Petro Traders, a group company under common control, for raw material that has not been delivered.'},
+   {name:'Stock audit report Q2 FY27', kind:'field', text:'Physical verification found granules worth Rs 6.2 Cr against Rs 11 Cr shown in the stock statement.'}],
+  options:[['stepin',58,18],['ots',45,5],['arc',41,6],['ibc',36,30]]}
+];
+
+const OPT = {
+ stepin:{name:'Delta step-in and revival', revival:true, who:'Delta runs the asset for the lender with its agents; promoter control is suspended under the lender mandate.',
+  ms:[[0,'Lender mandate and step-in agreement signed','Bank'],[1,'Agents connected: bank statements (Account Aggregator), GST (GSP), meters','Delta'],[2,'Asset twin built; baseline agreed','Delta'],[4,'Operating plan approved','Bank + Delta'],[6,'Collections routed through lender escrow','Borrower'],[12,'Arrears cleared; account back to Standard','Delta'],[26,'Results review; fees on results','Bank + Delta']]},
+ restructure:{name:'Restructure with Delta monitoring', revival:true, who:'Lender restructures repayments; Delta agents watch the asset daily and flag slippage.',
+  ms:[[0,'Review and restructuring proposal','Bank'],[2,'Revised terms signed','Bank + Borrower'],[3,'Monitoring agents live on account, GST and plant data','Delta'],[6,'Fresh stock audit','Delta'],[12,'Account regularised; back to Standard','Borrower'],[26,'Six-month review','Bank + Delta']]},
+ ots:{name:'One-time settlement', revival:false, who:'Promoter pays an agreed lump sum; the lender books the shortfall as a loss.',
+  ms:[[0,'Valuation of assets and promoter means','Delta'],[2,'Settlement offer received','Borrower'],[4,'Sanction by competent authority','Bank'],[8,'Upfront 25% received','Borrower'],[16,'Balance received; account closed','Borrower']]},
+ sarfaesi:{name:'SARFAESI enforcement and auction', revival:false, who:'Lender enforces security without court; value falls while the asset sits idle.',
+  ms:[[0,'Demand notice under Section 13(2)','Bank'],[9,'Possession under Section 13(4)','Bank'],[14,'Valuation and reserve price','Bank'],[20,'E-auction','Bank'],[24,'Sale certificate issued','Bank']]},
+ arc:{name:'Sale to an ARC', revival:false, who:'Loan sold to an asset reconstruction company, part in cash and part in security receipts.',
+  ms:[[0,'Account put up for sale; bids invited','Bank'],[6,'Bids received and evaluated','Bank'],[10,'Sale completed; cash part received','ARC'],[26,'Security receipts held; later recovery uncertain','Bank']]},
+ ibc:{name:'Insolvency under IBC', revival:false, who:'Creditor files at NCLT; a resolution professional runs the company. Long timelines and deep haircuts are common.',
+  ms:[[0,'Section 7 application filed at NCLT','Bank'],[12,'Application admitted; moratorium starts','NCLT'],[16,'Committee of creditors formed','Bank'],[26,'Resolution plans invited (process continues)','RP']]}
+};
+const pv = (pct, m, E) => E * pct / 100 / (1 + DISC) ** (m / 12);
+
+/* ---------- Diagnosis engine (demo stand-in for the Claude-based agent) ---------- */
+const WATCH = [
+ {s:'Overdue repayment', re:/days past due|overdue/i, sev:'high', cause:'Cash flow no longer covers debt service.'},
+ {s:'Cheques or ECS returned', re:/returned unpaid|bounced|dishonoured/i, sev:'high', cause:'Cash shortfall in the operating account.', act:'Get a 13-week cash flow forecast from the borrower.'},
+ {s:'Late or missing stock statements', re:/stock statement[^.]*(late|pending|received on|submitted)|no stock statement/i, sev:'medium', cause:'Weak reporting discipline; drawing power may be overstated.', act:'Freeze drawing power until stock statements are current.'},
+ {s:'Receivables piling up', re:/debtor days|receivables/i, sev:'medium', cause:'Working capital stuck with slow-paying buyers.', act:'Get an ageing list of debtors and confirm the top ten.'},
+ {s:"Auditor's emphasis or going-concern doubt", re:/going concern|emphasis of matter/i, sev:'high', cause:'The auditor doubts the value of assets or the business itself.', act:'Read the auditor notes with the promoter; ask for a viability study.'},
+ {s:'Related-party advances', re:/related party|group company|common control/i, sev:'high', cause:'Possible diversion of funds to promoter entities.', act:'Order a forensic review of related-party flows.'},
+ {s:'Key people leaving', re:/(chief financial officer|\bcfo\b|company secretary|director)[^.]*resign/i, sev:'medium', cause:'Governance weakening as key people leave.', act:'Meet the board; ask who now signs off the accounts.'},
+ {s:'Statutory auditor resigned', re:/auditor resigned|ADT-3/i, sev:'high', cause:'Information withheld from the auditor; governance red flag.', act:'Ask for the auditor resignation letter and the board response.'},
+ {s:'Statutory dues delayed', re:/(gst|provident fund|tds)[^.]*(late|unpaid|delay)/i, sev:'medium', cause:'Cash squeeze has reached tax and PF payments.', act:'Pull GST and PF filings for 12 months through the GSP.'},
+ {s:'Stock short on verification', re:/shortfall|physical verification[^.]*found/i, sev:'high', cause:'Security cover has eroded below what was declared.', act:'Recompute security cover; seek top-up or extra collateral.'},
+ {s:'Operations slowing', re:/capacity utilisation|occupancy|power consumption|idle/i, sev:'medium', cause:'The asset is running well below capacity: demand or operating loss.', act:'Put meters and production data on daily watch.'},
+ {s:'Collections leaving the bank', re:/credits in the account fell|routed through another bank/i, sev:'high', cause:'Sales proceeds are bypassing the lending bank.', act:'Enforce the escrow or trust-and-retention clause.'},
+ {s:'Insurance lapsed', re:/insurance[^.]*lapsed|policy[^.]*lapsed|not been renewed/i, sev:'high', cause:'Security is uninsured.', act:'Renew cover at once and debit the account if needed.'}
+];
+const DPD_RE = /(\d+)\s+days\s+past\s+due|overdue\s+(?:by|for)\s+(\d+)\s+days/i;
+const split = t => t.trim().split(/(?<=[.;])\s+/).filter(Boolean);
+
+function diagnose(asset, docs) {
+ let dpd = null; const signals = [];
+ docs.forEach((d, di) => split(d.text).forEach((sent, si) => {
+  const m = sent.match(DPD_RE);
+  if (m) dpd = Math.max(dpd ?? 0, +(m[1] || m[2]));
+  WATCH.forEach(w => {
+   if (!w.re.test(sent)) return;
+   const ex = signals.find(x => x.s === w.s);
+   if (ex) { if (ex.ev.length < 2) ex.ev.push({q:sent, doc:d.name, di, si}); }
+   else signals.push({...w, ev:[{q:sent, doc:d.name, di, si}]});
+  });
+ }));
+ signals.forEach((s, i) => s.n = i + 1);
+ const stage = stageOf(dpd), high = signals.filter(s => s.sev === 'high').length;
+ const risk = Math.min(100, {'Standard':0,'SMA-0':12,'SMA-1':25,'SMA-2':40,'NPA':55}[stage] + 7 * high + 4 * (signals.length - high));
+ const causes = [...new Set(signals.filter(s => s.s !== 'Overdue repayment').map(s => s.cause))].slice(0, 4);
+ const stageAct = {'Standard':'Keep on routine monitoring.','SMA-0':'Call the borrower this week; check whether the delay is a one-off.','SMA-1':'Meet the promoter, agree a cure plan and move to weekly monitoring.','SMA-2':'Escalate to the credit committee and agree a resolution path within 30 days.','NPA':'Classify the account and choose a recovery route (see Solutions).'}[stage];
+ const actions = [stageAct, ...signals.map(s => s.act).filter(Boolean)].slice(0, 5);
+ const names = docs.map(d => d.name).join(' | ');
+ const missing = [
+  [/stock audit|collateral manager|physical/i, 'Recent stock audit or physical verification'],
+  [/field|meter|iot/i, 'Field visit or live meter readings'],
+  [/roc|mca/i, 'MCA filings: charges, director and auditor changes'],
+  [/gst/i, 'GST returns for 12 months (through a GSP)'],
+  [/bank statement/i, 'Bank statements for 12 months (through the Account Aggregator)']
+ ].filter(([re]) => !re.test(names)).map(x => x[1]).slice(0, 4);
+ return {asset, stage, dpd, risk, signals, causes, actions, missing,
+  summary:`${stage}${dpd != null ? ` at ${dpd} days past due` : ''}: ${signals.length} warning sign${signals.length === 1 ? '' : 's'}, ${high} serious.`};
+}
+
+/* ---------- Simulation of the plan (illustrative) ---------- */
+function sim(c, rep, key, w) {
+ const o = OPT[key];
+ if (!o.revival) return null;
+ const d0 = rep.dpd ?? 0, start = key === 'stepin' ? 4 : 3, len = 8;
+ const peak = d0 + 7 * start;
+ const dpd = w <= start ? d0 + 7 * w : Math.max(0, Math.round(peak * (1 - (w - start) / len)));
+ const u = Math.round(c.kpi.u0 + (c.kpi.uT - c.kpi.u0) * ease((w - 2) / 20) * (key === 'stepin' ? 1 : .8));
+ const coll = Math.round(c.coll.c0 + (c.coll.cT - c.coll.c0) * ease((w - (key === 'stepin' ? 5 : 3)) / 6));
+ let paid = 0; for (let k = 1; k <= w; k++) paid += c.exposure * 0.004 * ease((k - 3) / 8);
+ return {dpd, stage: stageOf(dpd), u, coll, paid};
+}
+
+/* ---------- State and routing ---------- */
+const S = {view:'portfolio', id:null, step:0, choice:{}, week:{}, reps:{}, scanned:{}, upload:null};
+CASES.forEach(c => { S.reps[c.id] = diagnose(c.name, c.docs); S.choice[c.id] = best(c).key; S.week[c.id] = 12; });
+function best(c) {
+ return c.options.map(([key, pct, m]) => ({key, pct, m, rec: c.exposure * pct / 100, pv: pv(pct, m, c.exposure)})).sort((a, b) => b.pv - a.pv)[0];
+}
+const app = document.getElementById('app');
+function route() {
+ const h = location.hash.replace('#', '') || 'portfolio';
+ const c = CASES.find(x => h.startsWith(x.id));
+ if (c) { S.view = 'case'; if (S.id !== c.id) { S.id = c.id; S.step = 0; } }
+ else S.view = ['new','how'].includes(h) ? h : 'portfolio';
+ document.getElementById('nav-pf').className = S.view === 'portfolio' || S.view === 'case' ? 'on' : '';
+ document.getElementById('nav-new').className = S.view === 'new' ? 'on' : '';
+ document.getElementById('nav-how').className = S.view === 'how' ? 'on' : '';
+ render(); window.scrollTo(0, 0);
+}
+function render() {
+ app.innerHTML = S.view === 'case' ? caseView() : S.view === 'new' ? newView() : S.view === 'how' ? howView() : portfolioView();
+ if (S.view === 'case') afterCase();
+ if (S.view === 'new') afterNew();
+}
+
+/* ---------- Portfolio ---------- */
+const MAXD = 120;
+function track(d) {
+ const bands = [[0,1,'Standard'],[1,30,'SMA-0'],[30,60,'SMA-1'],[60,90,'SMA-2'],[90,MAXD,'NPA']];
+ const x = clamp((d ?? 0) / MAXD) * 100;
+ return `<div class="track">${bands.map(([a, b, s]) => `<i style="width:${(b - a) / MAXD * 100}%;background:${SCOL[s]}"></i>`).join('')}<b style="left:${x}%;background:${SCOL[stageOf(d)]}"></b></div>`;
+}
+function portfolioView() {
+ const rows = CASES.map(c => ({c, r: S.reps[c.id], b: best(c)})).sort((a, b) => b.r.risk - a.r.risk);
+ const tot = CASES.reduce((a, c) => a + c.exposure, 0);
+ const late = rows.filter(x => (x.r.dpd ?? 0) > 60);
+ const lateExp = late.reduce((a, x) => a + x.c.exposure, 0);
+ const gain = rows.reduce((a, x) => {
+  const exits = x.c.options.filter(o => !OPT[o[0]].revival).map(o => pv(o[1], o[2], x.c.exposure));
+  return a + Math.max(0, x.b.pv - Math.max(...exits));
+ }, 0);
+ return `<div class="casehead"><div><h1>${late.length} of ${CASES.length} accounts are past 60 days overdue</h1>
+ <p class="muted" style="margin:8px 0 0">Sample lender portfolio, read by the Delta Diagnosis Agent on 31 October 2026. Click an account to open its case.</p></div>
+ <a class="btn ghost" href="#new">Analyse your own file</a></div>
+ <div class="kpis">
+  <div class="kpi"><div class="u">Exposure on watch</div><div class="v">₹${inr(tot)} Cr</div><div class="u">≈ USD ${usd(tot)} Mn</div></div>
+  <div class="kpi"><div class="u">At SMA-2 or NPA</div><div class="v">₹${inr(lateExp)} Cr</div><div class="u">≈ USD ${usd(lateExp)} Mn · ${late.length} accounts</div></div>
+  <div class="kpi"><div class="u">Warning signs found</div><div class="v">${rows.reduce((a, x) => a + x.r.signals.length, 0)}</div><div class="u">each with word-for-word evidence</div></div>
+  <div class="kpi hi"><div class="u">Value Delta's plans add</div><div class="v">₹${inr(gain)} Cr</div><div class="u">≈ USD ${usd(gain)} Mn, present value over the best exit route</div></div>
+ </div>
+ <div class="scroll"><table class="pf"><thead><tr><th>Account</th><th class="num">Exposure</th><th>Days past due on the RBI SMA scale</th><th>Stage</th><th class="num">Risk</th></tr></thead><tbody>
+ ${rows.map(({c, r}) => `<tr class="row" data-go="${c.id}" tabindex="0"><td><div class="nm">${esc(c.name)}</div><div class="small muted">${esc(c.type)} · ${esc(c.place)}${c.pilot !== 'Watchlist' ? ` · <span class="tag">${esc(c.pilot)}</span>` : ''}</div></td>
+  <td class="num"><b>₹${inr(c.exposure)} Cr</b><div class="small muted">USD ${usd(c.exposure)} Mn</div></td>
+  <td class="tk">${track(r.dpd)}<div class="small muted" style="margin-top:3px">${r.dpd ?? 0} days</div></td>
+  <td>${pill(r.stage)}</td><td class="num"><b>${r.risk}</b><span class="small muted">/100</span></td></tr>`).join('')}
+ </tbody></table></div>
+ <div class="legend" style="margin-top:12px">${STAGES.map(s => `<span><i style="background:${SCOL[s]}"></i>${s} ${{'Standard':'0','SMA-0':'1–30','SMA-1':'31–60','SMA-2':'61–90','NPA':'over 90'}[s]} days</span>`).join('')}</div>`;
+}
+
+/* ---------- Case ---------- */
+function caseView() {
+ const c = CASES.find(x => x.id === S.id), r = S.reps[c.id];
+ return `<p class="small" style="margin:0 0 10px"><a href="#portfolio" style="color:var(--muted)">← Portfolio</a></p>
+ <div class="casehead"><div><h1>${esc(c.name)}</h1>
+ <div class="facts">${pill(r.stage)}<span class="tag">${esc(c.type)}</span><span class="tag">${esc(c.place)}</span><span class="tag">${esc(c.facility)}</span>${c.pilot !== 'Watchlist' ? `<span class="tag">${esc(c.pilot)}</span>` : ''}</div></div>
+ <div style="text-align:right"><div class="small muted">Exposure</div><div style="font-weight:800;font-size:22px;white-space:nowrap">₹${inr(c.exposure)} Cr</div><div class="small muted">≈ USD ${usd(c.exposure)} Mn</div></div></div>
+ <div class="steps" role="tablist">${STEPS.map((s, i) => `<button class="step ${i === S.step ? 'on' : i < S.step ? 'done' : ''}" data-step="${i}" role="tab" aria-selected="${i === S.step}"><span class="dot">${i + 1}</span><span class="lb">${s}</span></button>`).join('')}</div>
+ <div id="stage">${[diagView, solView, planView, implView, followView, resultView][S.step](c, r)}</div>
+ <div style="display:flex;justify-content:space-between;gap:10px;margin-top:26px;flex-wrap:wrap">
+  ${S.step > 0 ? `<button class="btn ghost" data-step="${S.step - 1}">← ${STEPS[S.step - 1]}</button>` : '<span></span>'}
+  ${S.step < 5 ? `<button class="btn" data-step="${S.step + 1}">Next: ${STEPS[S.step + 1]} →</button>` : '<a class="btn" href="#portfolio" style="text-decoration:none">Back to portfolio</a>'}
+ </div>`;
+}
+
+function docsHTML(docs, r) {
+ const hit = {};
+ r.signals.forEach(s => s.ev.forEach(e => { (hit[e.di + ':' + e.si] ||= []).push(s.n); }));
+ return docs.map((d, di) => `<div class="doc"><h4>${esc(d.name)} <span class="tag">${esc(d.kind)}</span></h4><p>${split(d.text).map((s, si) => {
+  const h = hit[di + ':' + si];
+  return `<span class="s" data-k="${di}:${si}">${h ? `<mark>${esc(s)}<sup>${h.join(',')}</sup></mark>` : esc(s)}</span>`;
+ }).join(' ')}</p></div>`).join('');
+}
+function reportHTML(r) {
+ return `<div class="report"><div class="top3">
+  <div><div class="small muted">RBI stage</div><div class="v" style="color:${SCOL[r.stage]}">${r.stage}</div></div>
+  <div><div class="small muted">Days past due</div><div class="v">${r.dpd ?? '–'}</div></div>
+  <div><div class="small muted">Risk score</div><div class="v">${r.risk}<span class="small muted">/100</span></div></div></div>
+  <p style="margin:0 0 10px"><b>${esc(r.summary)}</b></p>
+  <h3 style="margin-top:14px">Warning signs, with evidence</h3>
+  ${r.signals.length ? r.signals.map(s => `<div class="sig"><span class="n">${s.n}</span><div><b>${esc(s.s)}</b><span class="sev ${s.sev}">${s.sev}</span>${s.ev.map(e => `<span class="q">“${esc(e.q)}” (${esc(e.doc)})</span>`).join('')}</div></div>`).join('') : '<p class="muted">No warning signs found in these documents.</p>'}
+  ${r.causes.length ? `<h3 style="margin-top:16px">Likely root causes</h3><ul class="clean">${r.causes.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+  <h3>Next actions for the lender</h3><ul class="clean">${r.actions.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+  ${r.missing.length ? `<h3>Missing information</h3><ul class="clean">${r.missing.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+ </div>`;
+}
+function diagView(c, r) {
+ return `<div class="agentbar"><button class="btn" id="run">Run Diagnosis Agent again</button><span class="st" id="runst">Read ${c.docs.length} documents · every quote checked against the source</span></div>
+ <div class="grid2"><div class="panel"><h2>Borrower file</h2><div id="docs">${docsHTML(c.docs, r)}</div></div>
+ <div class="panel" id="rep">${reportHTML(r)}</div></div>`;
+}
+
+function optRows(c) {
+ const list = c.options.map(([key, pct, m]) => ({key, pct, m, rec: c.exposure * pct / 100, p: pv(pct, m, c.exposure)}));
+ const top = best(c).key;
+ return list.map(o => `<div class="opt ${S.choice[c.id] === o.key ? 'sel' : ''}" data-opt="${o.key}" tabindex="0" role="button">
+  <div><b>${OPT[o.key].name}</b>${o.key === top ? '<span class="rec">Recommended</span>' : ''}<div class="why">${OPT[o.key].who}</div></div>
+  <div class="bar"><i style="width:${o.pct}%"></i><i class="pv" style="width:${o.p / c.exposure * 100}%"></i></div>
+  <div class="val">₹${inr(o.p)} Cr<div class="small muted" style="font-weight:500">USD ${usd(o.p)} Mn · ${o.pct}% in ${o.m} mo</div></div></div>`).join('');
+}
+function solView(c, r) {
+ const b = best(c);
+ return `<div class="grid2" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr)"><div>
+ <h2>Recovery routes compared</h2>
+ <div class="legend"><span><i style="background:var(--gr)"></i>Present value at ${DISC * 100}% a year</span><span><i style="background:var(--s1)"></i>Expected recovery, % of exposure</span></div>
+ <div id="opts">${optRows(c)}</div><p class="small muted">Click a route to choose it. The plan, tracking and results follow your choice.</p></div>
+ <div class="panel"><h3>Why the Strategy Agent recommends ${esc(OPT[b.key].name)}</h3>
+ <p>It returns the most in today's money: <b>${money(b.pv)}</b> against exposure of ${money(c.exposure)}.</p>
+ <p class="small muted">The diagnosis found ${r.signals.length} warning signs. ${OPT[b.key].revival ? 'The asset still works, so keeping it running protects more value than selling it in distress.' : 'The asset has lost too much value to revive at acceptable risk, so a quick exit protects more.'}</p>
+ <p class="small muted">Recovery rates and timelines are Delta's illustrative estimates for this sample case. A live case uses valuations, the asset twin and the lender's own recovery history.</p></div></div>`;
+}
+
+function planView(c, r) {
+ const o = OPT[S.choice[c.id]], opt = c.options.find(x => x[0] === S.choice[c.id]);
+ return `<div class="grid2"><div class="panel"><h2>${esc(o.name)}</h2><p class="muted" style="margin-top:-6px">${esc(o.who)}</p>
+ ${o.ms.map(([w, t, who]) => `<div class="ms"><span class="w">Week ${w}</span><span class="c" style="border-color:var(--or)"></span><span>${esc(t)}</span><span class="who">${esc(who)}</span></div>`).join('')}</div>
+ <div class="panel"><h3>Targets the lender signs off</h3><ul class="clean">
+ ${o.revival ? `<li>Account back to Standard (0 days past due) by week 12</li><li>${esc(c.kpi.label)} from ${c.kpi.u0}% to ${c.kpi.uT}%</li><li>Collections through the lending bank from ${c.coll.c0}% to ${c.coll.cT}%</li><li>No new warning signs in the monthly diagnosis</li>`
+  : `<li>Expected recovery ${opt[1]}% of exposure: ${money(c.exposure * opt[1] / 100)}</li><li>Completion in about ${opt[2]} months</li><li>Security preserved and insured until sale</li>`}
+ </ul><h3>Agents on this case</h3><ul class="clean"><li>Diagnosis Agent: monthly re-diagnosis of the full file</li><li>Monitoring Agent: daily meters, stock and bank feeds</li><li>Finance Agent: cash flow, escrow and covenant checks</li><li>Resolution Agent: milestones, notices and documents</li></ul>
+ <p class="small muted">Every agent action is logged. Humans at the lender and at Delta approve each milestone.</p></div></div>`;
+}
+
+function clockHTML(c) {
+ const w = S.week[c.id];
+ return `<div class="clock"><b>Week ${w} of 26</b><input type="range" id="wk" min="0" max="26" step="1" value="${w}" aria-label="Plan week"><span class="small muted">Drag to move through the plan (simulated)</span></div>`;
+}
+function implView(c, r) {
+ const key = S.choice[c.id], o = OPT[key], w = S.week[c.id], s = sim(c, r, key, w);
+ const log = !o.revival ? [] : [
+  [1,'Data Agent connected bank statements (Account Aggregator) and GST returns (GSP).'],
+  [2,`Diagnosis Agent baseline: risk ${r.risk}/100, ${r.signals.length} warning signs.`],
+  [3,`Monitoring Agent: meters online; ${c.kpi.label.toLowerCase()} ${sim(c, r, key, 3).u}%.`],
+  [6,`Finance Agent: ${sim(c, r, key, 6).coll}% of collections now through the lending bank.`],
+  [12,`Account at ${sim(c, r, key, 12).dpd} days past due: ${sim(c, r, key, 12).stage}.`],
+  [20,`Monitoring Agent: ${c.kpi.label.toLowerCase()} ${sim(c, r, key, 20).u}%.`],
+  [26,'Results review pack sent to the lender.']].filter(x => x[0] <= w);
+ return clockHTML(c) + `<div class="grid2"><div class="panel"><h2>Milestones</h2>
+ ${o.ms.map(([mw, t, who]) => `<div class="ms ${mw <= w ? 'done' : ''}"><span class="w">Week ${mw}</span><span class="c"></span><span>${esc(t)}</span><span class="who">${esc(who)}</span></div>`).join('')}</div>
+ <div class="panel"><h2>Agent activity</h2>${o.revival ? `<div class="log">${log.length ? log.reverse().map(([lw, t]) => `<div><b>W${lw}</b>${esc(t)}</div>`).join('') : '<div class="muted">Nothing yet. Move the slider forward.</div>'}</div>`
+  : `<p class="muted">This route ends with an exit, so agents track notices, deadlines and bids rather than the plant. ${w >= o.ms[o.ms.length - 1][0] ? 'All milestones are done.' : `Next: ${esc(o.ms.find(m => m[0] > w)[1])}.`}</p>`}</div></div>`;
+}
+
+function chart(el, series, ymax, bands) {
+ const draw = () => {
+  const W = el.clientWidth, H = el.clientHeight, L = 40, R = 14, T = 12, B = 26;
+  if (W < 100 || H < 60) return;
+  const x = i => L + i / 26 * (W - L - R), y = v => T + (1 - v / ymax) * (H - T - B);
+  let g = '';
+  if (bands) bands.forEach(([a, b, col]) => { g += `<rect x="${L}" width="${W - L - R}" y="${y(Math.min(b, ymax))}" height="${y(a) - y(Math.min(b, ymax))}" fill="${col}" opacity=".1"/>`; });
+  for (let v = 0; v <= ymax; v += ymax / 4) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${Math.round(v)}</text>`;
+  [0, 6, 12, 18, 26].forEach(i => { g += `<text x="${x(i)}" y="${H - 6}" text-anchor="middle">W${i}</text>`; });
+  series.forEach(sr => {
+   g += `<polyline fill="none" stroke="${sr.col}" stroke-width="${sr.dash ? 2 : 3}" ${sr.dash ? 'stroke-dasharray="5 5"' : ''} points="${sr.v.map((v, i) => `${x(i)},${y(v)}`).join(' ')}"/>`;
+   if (sr.now != null) g += `<circle cx="${x(sr.now)}" cy="${y(sr.v[sr.now])}" r="6" fill="${sr.col}" stroke="var(--card)" stroke-width="2"/>`;
+  });
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}">${g}</svg>`;
+ };
+ draw(); const ro = new ResizeObserver(draw); ro.observe(el);
+}
+function followView(c, r) {
+ const key = S.choice[c.id], o = OPT[key], w = S.week[c.id];
+ if (!o.revival) {
+  const opt = c.options.find(x => x[0] === key);
+  return clockHTML(c) + `<div class="panel"><h2>Exit route: nothing to run</h2><p>Under ${esc(o.name.toLowerCase())} the lender expects ${money(c.exposure * opt[1] / 100)} in about ${opt[2]} months. Follow-up means tracking deadlines and bids. Choose a revival route in Solutions to see the asset itself tracked week by week.</p></div>`;
+ }
+ const s = sim(c, r, key, w);
+ return clockHTML(c) + `<div class="kpis" style="margin-top:0">
+  <div class="kpi"><div class="u">Days past due</div><div class="v">${s.dpd}</div><div class="u">${pill(s.stage)}</div></div>
+  <div class="kpi"><div class="u">${esc(c.kpi.label)}</div><div class="v">${s.u}%</div><div class="u">target ${c.kpi.uT}%</div></div>
+  <div class="kpi"><div class="u">Collections through lender</div><div class="v">${s.coll}%</div><div class="u">target ${c.coll.cT}%</div></div>
+  <div class="kpi hi"><div class="u">Paid to lender since start</div><div class="v">₹${inr(s.paid, 2)} Cr</div><div class="u">≈ USD ${usd(s.paid)} Mn</div></div></div>
+ <div class="grid2"><div class="panel"><h3>Days past due fall to zero by week 12</h3><div class="legend"><span><i style="background:var(--s3)"></i>SMA-2 and NPA zones</span><span><i style="background:var(--ink)"></i>Days past due</span></div><div class="fig" id="c1"></div></div>
+ <div class="panel"><h3>${esc(c.kpi.label)} and collections recover</h3><div class="legend"><span><i style="background:var(--or)"></i>${esc(c.kpi.label)} %</span><span><i style="background:var(--gr)"></i>Collections through lender %</span></div><div class="fig" id="c2"></div></div></div>
+ <p class="small muted">Simulated weekly readings for the demo. In a live case these come from the bank feed, GST, meters and field photos.</p>`;
+}
+
+function resultView(c, r) {
+ const key = S.choice[c.id], o = OPT[key], opt = c.options.find(x => x[0] === key);
+ const mine = pv(opt[1], opt[2], c.exposure);
+ const exits = c.options.filter(x => !OPT[x[0]].revival).map(x => ({k:x[0], p:pv(x[1], x[2], c.exposure)})).sort((a, b) => b.p - a.p);
+ const ex = exits[0], gain = mine - ex.p;
+ const s = sim(c, r, key, 26);
+ const rows = o.revival ? [
+  ['Days past due', r.dpd ?? 0, s.dpd, 140, false],
+  [c.kpi.label + ' (%)', c.kpi.u0, s.u, 100, true],
+  ['Collections through lender (%)', c.coll.c0, s.coll, 100, true]] : [];
+ return `<div class="grid2"><div><div class="small muted">Value added over the best exit route (${esc(OPT[ex.k].name.toLowerCase())})</div>
+ <div class="big">${gain > 0 ? '+' : ''}₹${inr(gain)} Cr</div><div style="font-weight:700;color:var(--gr)">≈ USD ${usd(gain)} Mn in present value</div>
+ <p>${esc(o.name)} is worth ${money(mine)} today, against ${money(ex.p)} for ${esc(OPT[ex.k].name.toLowerCase())}.</p>
+ <div class="panel" style="margin-top:14px"><h3>Results as a Service</h3><p class="small" style="margin:0">Delta is paid mainly on results: a share of the recovery and the savings it delivers, measured against the baseline the lender signed at week 2. Fee levels are shared after an NDA.</p></div></div>
+ <div class="panel"><h2>Week 0 against week 26</h2>
+ ${o.revival ? rows.map(([l, a, b, mx, up]) => `<div class="db"><span>${esc(l)}</span><span class="ln"><s style="left:${Math.min(a, b) / mx * 100}%;width:${Math.abs(b - a) / mx * 100}%"></s><b style="left:${a / mx * 100}%;background:var(--s3)"></b><b style="left:${b / mx * 100}%;background:var(--gr)"></b></span><span class="num"><b>${a} → ${b}</b></span></div>`).join('') + `<div class="db"><span>RBI stage</span><span></span><span>${pill(r.stage)} → ${pill(s.stage)}</span></div>`
+  : `<p>Recovery of ${money(c.exposure * opt[1] / 100)} expected over ${opt[2]} months. The asset leaves the lender's book; there is nothing to revive.</p>`}
+ <div class="legend" style="margin-top:12px"><span><i style="background:var(--s3)"></i>Week 0</span><span><i style="background:var(--gr)"></i>Week 26 (simulated)</span></div></div></div>`;
+}
+
+function afterCase() {
+ const c = CASES.find(x => x.id === S.id), r = S.reps[c.id];
+ app.querySelectorAll('[data-step]').forEach(b => b.onclick = () => { S.step = +b.dataset.step; render(); document.querySelector('.step.on').scrollIntoView({block:'nearest',inline:'center'}); });
+ app.querySelectorAll('[data-opt]').forEach(b => { const go = () => { S.choice[c.id] = b.dataset.opt; render(); }; b.onclick = go; b.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }; });
+ const wk = document.getElementById('wk');
+ if (wk) wk.oninput = () => { S.week[c.id] = +wk.value; const y = window.scrollY; render(); window.scrollTo(0, y); document.getElementById('wk').focus(); };
+ if (S.step === 0) { document.getElementById('run').onclick = () => scan(c.docs, r); if (!S.scanned[c.id]) { S.scanned[c.id] = 1; scan(c.docs, r); } }
+ if (S.step === 4 && OPT[S.choice[c.id]].revival) {
+  const key = S.choice[c.id], all = [...Array(27).keys()].map(i => sim(c, r, key, i)), now = S.week[c.id];
+  chart(document.getElementById('c1'), [{v: all.map(x => x.dpd), col: 'var(--ink)', now}], 140, [[60, 90, 'var(--s3)'], [90, 140, 'var(--s4)']]);
+  chart(document.getElementById('c2'), [{v: all.map(x => x.u), col: 'var(--or)', now}, {v: all.map(x => x.coll), col: 'var(--gr)', now}], 100);
+ }
+}
+function scan(docs, r) {
+ const rep = document.getElementById('rep'), st = document.getElementById('runst'), spans = [...document.querySelectorAll('#docs .s')];
+ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+ if (reduce || !spans.length) return;
+ rep.style.opacity = .25; let i = 0;
+ const tick = () => {
+  spans.forEach(s => s.classList.remove('scan'));
+  if (i >= spans.length) { rep.style.opacity = 1; st.textContent = `Read ${docs.length} documents · ${r.signals.length} warning signs · every quote checked against the source`; return; }
+  spans[i].classList.add('scan'); st.textContent = `Reading sentence ${i + 1} of ${spans.length}…`; i++; setTimeout(tick, 120);
+ };
+ tick();
+}
+
+/* ---------- Analyse your own file ---------- */
+function newView() {
+ const u = S.upload;
+ return `<h1>Analyse a borrower file</h1>
+ <p class="muted" style="max-width:62ch">Paste documents or drop text files. The demo engine runs in your browser, so nothing leaves this page. In production the Diagnosis Agent runs on Claude, trained and exam-graded by the Delta Trainer Agent, and reads PDFs, scans and bank feeds.</p>
+ <div class="grid2" style="margin-top:18px"><div class="panel"><form id="nf">
+  <label class="f" for="asset">Borrower or asset name</label><input type="text" id="asset" value="${esc(u?.asset ?? '')}" placeholder="e.g. Krishna Rice Mills Pvt Ltd">
+  <div id="dlist">${(u?.docs ?? [{name:'', kind:'lender', text:''}]).map((d, i) => docIn(d, i)).join('')}</div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn ghost" id="add">Add another document</button><button type="button" class="btn ghost" id="ex">Load an example</button></div>
+  <div class="drop" id="drop" style="margin-top:14px">Drop .txt or .json files here, or <label style="text-decoration:underline;cursor:pointer;color:var(--ink)">choose files<input type="file" id="file" multiple accept=".txt,.json,.md,text/plain,application/json" hidden></label></div>
+  <p id="nerr" class="small" style="color:var(--s4)"></p>
+  <button class="btn" type="submit" style="margin-top:6px">Run Diagnosis Agent</button></form></div>
+ <div class="panel" id="nout">${u?.rep ? reportHTML(u.rep) : '<div class="empty">The diagnosis appears here: RBI stage, warning signs with quotes, root causes, next actions and what is missing.</div>'}</div></div>`;
+}
+const docIn = (d, i) => `<div class="docin"><input type="text" id="dn${i}" placeholder="Document name, e.g. Stock audit report" value="${esc(d.name)}" aria-label="Document ${i + 1} name">
+ <select id="dk${i}" aria-label="Document ${i + 1} source">${['lender','borrower','field','investor'].map(k => `<option ${k === d.kind ? 'selected' : ''}>${k}</option>`).join('')}</select>
+ <textarea id="dt${i}" style="grid-column:1/-1" placeholder="Paste the document text" aria-label="Document ${i + 1} text">${esc(d.text)}</textarea></div>`;
+function readForm() {
+ const n = document.querySelectorAll('#dlist .docin').length, docs = [];
+ for (let i = 0; i < n; i++) docs.push({name: document.getElementById('dn' + i).value.trim() || `Document ${i + 1}`, kind: document.getElementById('dk' + i).value, text: document.getElementById('dt' + i).value});
+ return {asset: document.getElementById('asset').value.trim(), docs};
+}
+function afterNew() {
+ const f = document.getElementById('nf'), err = document.getElementById('nerr');
+ document.getElementById('add').onclick = () => { S.upload = {...readForm(), rep: S.upload?.rep}; S.upload.docs.push({name:'', kind:'lender', text:''}); render(); };
+ document.getElementById('ex').onclick = () => { const c = CASES.find(x => x.id === 'godavari'); S.upload = {asset: c.name, docs: c.docs.map(d => ({...d}))}; render(); };
+ const load = files => Promise.all([...files].map(fl => fl.text().then(t => ({fl, t})))).then(list => {
+  const cur = readForm(); cur.docs = cur.docs.filter(d => d.text.trim());
+  list.forEach(({fl, t}) => {
+   try { if (/\.json$/i.test(fl.name)) { const j = JSON.parse(t); if (j.asset && !cur.asset) cur.asset = j.asset; (j.documents || []).forEach(d => cur.docs.push({name: String(d.name ?? fl.name), kind: String(d.kind ?? 'lender'), text: String(d.text ?? '')})); return; } } catch (e) { err.textContent = `${fl.name} is not valid JSON; read it as text.`; }
+   cur.docs.push({name: fl.name.replace(/\.\w+$/, ''), kind:'lender', text: t.slice(0, 20000)});
+  });
+  S.upload = cur; render();
+ });
+ document.getElementById('file').onchange = e => load(e.target.files);
+ const dz = document.getElementById('drop');
+ dz.ondragover = e => { e.preventDefault(); dz.classList.add('over'); };
+ dz.ondragleave = () => dz.classList.remove('over');
+ dz.ondrop = e => { e.preventDefault(); dz.classList.remove('over'); load(e.dataTransfer.files); };
+ f.onsubmit = e => {
+  e.preventDefault(); const v = readForm(); v.docs = v.docs.filter(d => d.text.trim());
+  if (!v.docs.length) { err.textContent = 'Paste at least one document first.'; return; }
+  v.rep = diagnose(v.asset || 'Unnamed borrower', v.docs); S.upload = v;
+  document.getElementById('nout').innerHTML = reportHTML(v.rep); err.textContent = '';
+  if (innerWidth < 900) document.getElementById('nout').scrollIntoView({behavior:'smooth'});
+ };
+}
+
+/* ---------- How it works ---------- */
+function howView() {
+ const st = [
+  ['Diagnosis','Agents read the whole file: sanction letter, accounts, auditor notes, ROC filings, GST, stock audits, bank feeds and field photos. They give the RBI stage and each warning sign with word-for-word evidence.'],
+  ['Solutions','The Strategy Agent prices each route (restructure, step-in, settlement, ARC, SARFAESI, IBC) in recovery and present value.'],
+  ['Resolution plan','The chosen route becomes milestones with owners and targets that the lender signs off.'],
+  ['Implementation','Agents connect data, run the asset twin, and handle notices, escrow and reports. People approve each milestone.'],
+  ['Follow-up','Daily watch on meters, stock, collections and covenants. Any slip raises an alert the same day.'],
+  ['Results as a Service','Delta is paid mainly on results: recovery and savings against the signed baseline.']];
+ return `<h1>Six stages from first warning to result</h1><p class="muted" style="max-width:62ch">Delta AIx puts a team of AI agents on each stressed asset. Delta's engineers review every agent version, and the lender approves every decision.</p>
+ <div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(16em,1fr))">${st.map(([h, t], i) => `<div class="kpi"><div style="display:flex;gap:10px;align-items:center;margin-bottom:6px"><span class="sig"><span class="n" style="width:30px;height:30px;font-size:15px">${i + 1}</span></span><b style="font-size:17px">${h}</b></div><div class="small">${t}</div></div>`).join('')}</div>
+ <div class="grid2"><div class="panel"><h2>How the agents are trained</h2><p class="small">The Delta Trainer Agent writes each agent's job description, sets it an exam of sample loan files with known answers, grades it in plain code, and rewrites its instructions where it failed, until it passes. A sealed final exam it never sees decides whether it is ready. A Delta reviewer then approves the version before it touches a live file.</p></div>
+ <div class="panel"><h2>Data and safety</h2><p class="small">Built for RBI's 2023 IT outsourcing directions, DPDP Act and CERT-In rules. Deploy in Delta Cloud, a dedicated cloud, or on the lender's premises. Every quote the agents give is checked against the source document, and every action is logged.</p></div></div>
+ <p style="margin-top:20px"><a class="btn" href="#sunrise" style="text-decoration:none">Walk through a sample case</a></p>`;
+}
+
+app.addEventListener('click', e => { const t = e.target.closest('[data-go]'); if (t) location.hash = t.dataset.go; });
+app.addEventListener('keydown', e => { const t = e.target.closest('[data-go]'); if (t && e.key === 'Enter') location.hash = t.dataset.go; });
+addEventListener('hashchange', route);
+route();
+}
+</script>
+</body>
+</html>
