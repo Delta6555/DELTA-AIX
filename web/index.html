@@ -25,6 +25,7 @@
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
 .wrap{max-width:1240px;margin:0 auto;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
@@ -126,6 +127,13 @@ ul.clean li{margin:3px 0}
 .asw{display:flex;align-items:center;gap:6px}
 .asw select{width:auto;padding:7px 10px;font-size:15px}
 @media(max-width:640px){.parties{grid-template-columns:minmax(0,1fr)}.asw{width:100%}.asw select{flex:1}}
+.login{text-align:left;font:inherit;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.login:hover{border-color:var(--or)}
+.link{font:inherit;background:none;border:0;color:var(--or);font-weight:700;cursor:pointer;padding:6px 4px;text-decoration:underline}
+.ro{background:var(--soft);border-radius:8px;padding:8px 12px;margin:-10px 0 18px}
+.doc.lock{border-left-color:var(--muted);opacity:.85}
+.step:disabled{opacity:.35;cursor:not-allowed}
+.ms.mine{background:var(--orsoft);border-radius:8px;padding-inline:6px}
 .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--muted);margin:4px 0 14px}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 .clock{position:sticky;top:calc(env(safe-area-inset-top,0px) + 62px);z-index:4;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px}
@@ -179,7 +187,7 @@ footer{border-top:1px solid var(--line);padding-block:20px;font-size:14px;color:
 <header class="top"><div class="wrap">
  <a class="brand" href="#portfolio"><img src="delta_logo.png" alt="Delta"><b>Delta AIx</b><span>Stressed Asset Desk</span></a>
  <nav><a href="#portfolio" id="nav-pf">Portfolio</a><a href="#new" id="nav-new">Analyse a file</a><a href="#how" id="nav-how">How it works</a></nav>
- <label class="asw small"><span class="muted">Viewing as</span> <select id="as" aria-label="Viewing as">${''}</select></label>
+ <span class="asw small" id="who"></span>
 </div></header>
 <div class="demo"><div class="wrap"><b>Demo.</b> Every company, person and figure here is made up for illustration. No real borrower data. Not a credit decision.</div></div>
 <main class="wrap" id="app"><p class="muted">Loading the desk…</p></main>
@@ -272,7 +280,17 @@ const PARTIES = [
  {id:'alpha', name:'Alpha Bank', kind:'Private bank'},
  {id:'gamma', name:'Gamma Bank', kind:'Private bank'},
  {id:'beta', name:'Beta Finance', kind:'NBFC'},
- {id:'orion', name:'Orion Equity Fund', kind:'Equity investor'}];
+ {id:'orion', name:'Orion Equity Fund', kind:'Equity investor'},
+ {id:'p-kaveri', name:'Promoter, Kaveri Agro Foods', kind:'Promoter', asset:'kaveri'},
+ {id:'p-godavari', name:'Promoter, Godavari Agri Warehousing', kind:'Promoter', asset:'godavari'}];
+const ROLE = p => { const k = PARTIES.find(x => x.id === p)?.kind; return k === 'Delta' ? 'delta' : k === 'Equity investor' ? 'investor' : k === 'Promoter' ? 'promoter' : 'lender'; };
+const SEES = {
+ delta:{steps:[0,1,2,3,4,5], docs:['lender','borrower','field','investor'], edit:true, text:'Every asset, every document, every party. Runs the agents.'},
+ lender:{steps:[0,1,2,3,4,5], docs:['lender','borrower','field','investor'], edit:true, text:'Only its own accounts and its share. Full file; other banks\' amounts hidden unless it is the lead bank.'},
+ investor:{steps:[0,1,2,3,4,5], docs:['borrower','field','investor'], edit:false, text:'Only the companies it has invested in. No lender documents; read-only plans and results.'},
+ promoter:{steps:[0,2,3,4], docs:['borrower','field'], edit:false, text:'Only its own company: stage, its documents, the plan and its own tasks. No bank notes, pricing or risk score.'}};
+const role = () => ROLE(S.as), sees = () => SEES[role()];
+const canDoc = d => sees().docs.includes(d.kind);
 const PN = id => PARTIES.find(p => p.id === id).name;
 const STAKE = {
  sunrise:{agent:'SUN-01', lead:'alpha', lenders:{alpha:100}, investors:{orion:6}},
@@ -281,7 +299,7 @@ const STAKE = {
  nilgiri:{agent:'NIL-04', lead:'beta', lenders:{beta:100}, investors:{}},
  coastal:{agent:'COA-05', lead:'gamma', lenders:{gamma:70, alpha:30}, investors:{}},
  deccan:{agent:'DEC-06', lead:'gamma', lenders:{gamma:50, alpha:30, beta:20}, investors:{orion:10}}};
-const inCase = (c, p) => p === 'all' || p in STAKE[c.id].lenders || p in STAKE[c.id].investors;
+const inCase = (c, p) => p === 'all' || PARTIES.find(x => x.id === p)?.asset === c.id || p in STAKE[c.id].lenders || p in STAKE[c.id].investors;
 const isInv = p => PARTIES.find(x => x.id === p).kind === 'Equity investor';
 const myAmt = (c, p) => p === 'all' ? c.exposure : isInv(p) ? (STAKE[c.id].investors[p] ?? 0) : c.exposure * (STAKE[c.id].lenders[p] ?? 0) / 100;
 const agentName = c => `${c.name.split(' ')[0]} Asset Agent`;
@@ -381,7 +399,8 @@ function sim(c, rep, key, w) {
 }
 
 /* ---------- State and routing ---------- */
-const S = {view:'portfolio', id:null, step:0, choice:{}, week:{}, reps:{}, scanned:{}, upload:null, levers:{}, as:'all'};
+const S = {view:'portfolio', id:null, step:0, choice:{}, week:{}, reps:{}, scanned:{}, upload:null, levers:{}, as:null};
+try { const v = localStorage.getItem('deltaAs'); if (PARTIES.some(p => p.id === v)) S.as = v; } catch (e) {}
 CASES.forEach(c => { S.reps[c.id] = diagnose(c.name, c.docs); S.choice[c.id] = best(c).key; S.week[c.id] = 12; });
 function best(c) {
  return c.options.map(([key, pct, m]) => ({key, pct, m, rec: c.exposure * pct / 100, pv: pv(pct, m, c.exposure)})).sort((a, b) => b.pv - a.pv)[0];
@@ -389,18 +408,33 @@ function best(c) {
 const app = document.getElementById('app');
 function route() {
  const h = location.hash.replace('#', '') || 'portfolio';
- const c = CASES.find(x => h.startsWith(x.id));
- if (c) { S.view = 'case'; if (S.id !== c.id) { S.id = c.id; S.step = 0; } }
- else S.view = ['new','how'].includes(h) ? h : 'portfolio';
+ let c = CASES.find(x => h.startsWith(x.id));
+ const who = document.getElementById('who');
+ who.innerHTML = S.as ? `<span class="muted">Signed in:</span> <b>${esc(PN(S.as))}</b> <button class="link" id="out">Switch user</button>` : '';
+ document.querySelector('nav').hidden = !S.as;
+ document.getElementById('nav-new').hidden = !S.as || !sees().edit;
+ if (!S.as) { S.view = h === 'how' ? 'how' : 'login'; render(); return; }
+ if (role() === 'promoter' && !c && h !== 'how') c = CASES.find(x => x.id === PARTIES.find(p => p.id === S.as).asset);
+ if (c && !inCase(c, S.as)) c = null;
+ if (c) { S.view = 'case'; if (S.id !== c.id) { S.id = c.id; S.step = 0; } if (!sees().steps.includes(S.step)) S.step = 0; }
+ else S.view = h === 'how' || (h === 'new' && sees().edit) ? h : 'portfolio';
  document.getElementById('nav-pf').className = S.view === 'portfolio' || S.view === 'case' ? 'on' : '';
  document.getElementById('nav-new').className = S.view === 'new' ? 'on' : '';
  document.getElementById('nav-how').className = S.view === 'how' ? 'on' : '';
  render(); window.scrollTo(0, 0);
 }
 function render() {
- app.innerHTML = S.view === 'case' ? caseView() : S.view === 'new' ? newView() : S.view === 'how' ? howView() : portfolioView();
+ app.innerHTML = S.view === 'login' ? loginView() : S.view === 'case' ? caseView() : S.view === 'new' ? newView() : S.view === 'how' ? howView() : portfolioView();
  if (S.view === 'case') afterCase();
  if (S.view === 'new') afterNew();
+ if (S.view === 'login') app.querySelectorAll('[data-as]').forEach(b => b.onclick = () => { S.as = b.dataset.as; try { localStorage.setItem('deltaAs', S.as); } catch (e) {} S.id = null; location.hash = 'portfolio'; route(); });
+}
+function loginView() {
+ const grp = [['Delta', ['all']], ['Banks and NBFCs', ['alpha','gamma','beta']], ['Equity investors', ['orion']], ['Promoters', ['p-kaveri','p-godavari']]];
+ return `<h1>Sign in to the Stressed Asset Desk</h1><p class="muted" style="max-width:64ch">Every lender, investor and promoter opens the same app but sees only its own accounts and only what its role needs. Pick a demo user to see the difference.</p>
+ ${grp.map(([g, ids]) => `<h3 style="margin-top:22px">${g}</h3><div class="kpis" style="margin:8px 0;grid-template-columns:repeat(auto-fit,minmax(15em,1fr))">${ids.map(id => { const p = PARTIES.find(x => x.id === id), n = CASES.filter(c => inCase(c, id)).length;
+  return `<button class="kpi login" data-as="${id}"><b style="font-size:17px">${esc(p.name)}</b><span class="tag" style="margin:4px 0">${esc(p.kind)} · ${n} asset${n === 1 ? '' : 's'}</span><span class="small muted">${esc(SEES[ROLE(id)].text)}</span></button>`; }).join('')}</div>`).join('')}
+ <p class="small muted" style="margin-top:18px">Demo sign-in, no password. A live deployment signs users in through their bank's single sign-on or OTP, and the access rules are enforced on the server, not in the browser.</p>`;
 }
 
 /* ---------- Portfolio ---------- */
@@ -441,52 +475,60 @@ function portfolioView() {
 /* ---------- Case ---------- */
 function caseView() {
  const c = CASES.find(x => x.id === S.id), r = S.reps[c.id];
- return `<p class="small" style="margin:0 0 10px"><a href="#portfolio" style="color:var(--muted)">← Portfolio</a></p>
+ return `${role() === 'promoter' ? '' : '<p class="small" style="margin:0 0 10px"><a href="#portfolio" style="color:var(--muted)">← Portfolio</a></p>'}
  <div class="casehead"><div><h1>${esc(c.name)}</h1>
  <div class="facts">${pill(r.stage)}<span class="tag">${esc(c.type)}</span><span class="tag">${esc(c.place)}</span><span class="tag">${esc(c.facility)}</span>${c.pilot !== 'Watchlist' ? `<span class="tag">${esc(c.pilot)}</span>` : ''}</div></div>
- <div style="text-align:right"><div class="small muted">Total exposure</div><div style="font-weight:800;font-size:22px;white-space:nowrap">₹${inr(c.exposure)} Cr</div><div class="small muted">≈ USD ${usd(c.exposure)} Mn</div></div></div>
+ ${(() => { const R = role(), a = R === 'lender' || R === 'investor' ? myAmt(c, S.as) : c.exposure, l = R === 'lender' ? 'Your share' : R === 'investor' ? 'Your investment' : R === 'promoter' ? 'Total bank debt' : 'Total exposure';
+ return `<div style="text-align:right"><div class="small muted">${l}</div><div style="font-weight:800;font-size:22px;white-space:nowrap">₹${inr(a)} Cr</div><div class="small muted">≈ USD ${usd(a)} Mn</div></div>`; })()}</div>
  ${partiesHTML(c)}
- <div class="steps" role="tablist">${STEPS.map((s, i) => `<button class="step ${i === S.step ? 'on' : i < S.step ? 'done' : ''}" data-step="${i}" role="tab" aria-selected="${i === S.step}"><span class="dot">${i + 1}</span><span class="lb">${s}</span></button>`).join('')}</div>
+ <div class="steps" role="tablist">${STEPS.map((s, i) => `<button class="step ${i === S.step ? 'on' : i < S.step ? 'done' : ''}" data-step="${i}" role="tab" aria-selected="${i === S.step}" ${sees().steps.includes(i) ? '' : 'disabled title="Not shared with your role"'}><span class="dot">${sees().steps.includes(i) ? i + 1 : '–'}</span><span class="lb">${s}</span></button>`).join('')}</div>
+ ${sees().edit ? '' : `<p class="small ro">Read-only view for ${esc(PN(S.as))}. ${role() === 'promoter' ? 'Bank notes, recovery pricing, risk score and other parties\' terms are not shown.' : 'Lender documents and lenders\' internal notes are not shown.'}</p>`}
  <div id="stage">${[diagView, solView, planView, implView, followView, resultView][S.step](c, r)}</div>
  <div style="display:flex;justify-content:space-between;gap:10px;margin-top:26px;flex-wrap:wrap">
-  ${S.step > 0 ? `<button class="btn ghost" data-step="${S.step - 1}">← ${STEPS[S.step - 1]}</button>` : '<span></span>'}
-  ${S.step < 5 ? `<button class="btn" data-step="${S.step + 1}">Next: ${STEPS[S.step + 1]} →</button>` : '<a class="btn" href="#portfolio" style="text-decoration:none">Back to portfolio</a>'}
+  ${(() => { const al = sees().steps, i = al.indexOf(S.step), pv_ = al[i - 1], nx = al[i + 1];
+   return (pv_ != null ? `<button class="btn ghost" data-step="${pv_}">← ${STEPS[pv_]}</button>` : '<span></span>') + (nx != null ? `<button class="btn" data-step="${nx}">Next: ${STEPS[nx]} →</button>` : role() === 'promoter' ? '' : '<a class="btn" href="#portfolio">Back to portfolio</a>'); })()}
  </div>`;
 }
 
 function partiesHTML(c) {
- const st = STAKE[c.id], P = S.as;
- const L = Object.entries(st.lenders).map(([k, v]) => `<div class="pt ${k === P ? 'me' : ''}"><div><b>${esc(PN(k))}</b>${k === st.lead ? ' <span class="tag">lead</span>' : ''}</div><span>${v}% · ₹${inr(c.exposure * v / 100)} Cr ≈ USD ${usd(c.exposure * v / 100)} Mn</span></div>`).join('');
- const I = Object.entries(st.investors).map(([k, v]) => `<div class="pt ${k === P ? 'me' : ''}"><div><b>${esc(PN(k))}</b> <span class="tag">equity</span></div><span>₹${inr(v)} Cr ≈ USD ${usd(v)} Mn</span></div>`).join('');
+ const st = STAKE[c.id], P = S.as, R = role(), full = R === 'delta' || P === st.lead || R === 'promoter';
+ let lent = Object.entries(st.lenders);
+ const hid = R === 'investor' ? lent : full ? [] : lent.filter(([k]) => k !== P);
+ lent = lent.filter(x => !hid.includes(x));
+ const hidPct = hid.reduce((a, x) => a + x[1], 0);
+ const L = lent.map(([k, v]) => `<div class="pt ${k === P ? 'me' : ''}"><div><b>${esc(PN(k))}</b>${k === st.lead ? ' <span class="tag">lead</span>' : ''}</div><span>${v}% · ₹${inr(c.exposure * v / 100)} Cr ≈ USD ${usd(c.exposure * v / 100)} Mn</span></div>`).join('');
+ const I = (R === 'promoter' ? [] : Object.entries(st.investors).filter(([k]) => R === 'delta' || k === P)).map(([k, v]) => `<div class="pt ${k === P ? 'me' : ''}"><div><b>${esc(PN(k))}</b> <span class="tag">equity</span></div><span>₹${inr(v)} Cr ≈ USD ${usd(v)} Mn</span></div>`).join('') + (hid.length ? `<div class="pt"><div><b>${R === 'investor' ? 'Lenders' : 'Other lenders'}</b> <span class="tag">${hid.length}</span></div><span>${hidPct}% of the debt · names and amounts not shared</span></div>` : '');
  return `<div class="parties"><div class="agentcard"><span class="agt" style="font-size:14px">${st.agent}</span><b>${esc(agentName(c))}</b><span class="small muted">Dedicated to this asset. Runs its Diagnosis, Monitoring, Finance and Resolution sub-agents and reports to every party below.</span></div>
  <div class="ptlist"><div class="small muted" style="grid-column:1/-1">Lenders${I ? ' and investors' : ''}</div>${L}${I}
- <div class="small muted" style="grid-column:1/-1">${Object.keys(st.lenders).length > 1 ? `Consortium: ${esc(PN(st.lead))} shares the common file; each bank's own documents stay in its own vault. ` : ''}${P === 'all' ? 'Delta sees the whole asset.' : inCase(c, P) ? `Viewing as ${esc(PN(P))}: you see the common file and your own documents.` : `${esc(PN(P))} has no stake here.`}</div></div></div>`;
+ <div class="small muted" style="grid-column:1/-1">${Object.keys(st.lenders).length > 1 ? `Consortium: ${esc(PN(st.lead))} shares the common file; each bank's own documents stay in its own vault. ` : ''}${R === 'delta' ? 'Delta sees the whole asset.' : `Signed in as ${esc(PN(P))}: you see only what your role needs.`}</div></div></div>`;
 }
 function docsHTML(docs, r) {
- const hit = {};
+ const hit = {}, hidden = docs.filter(d => !canDoc(d));
  r.signals.forEach(s => s.ev.forEach(e => { (hit[e.di + ':' + e.si] ||= []).push(s.n); }));
- return docs.map((d, di) => `<div class="doc"><h4>${esc(d.name)} <span class="tag">${esc(d.kind)}</span></h4><p>${split(d.text).map((s, si) => {
+ return docs.map((d, di) => !canDoc(d) ? '' : `<div class="doc"><h4>${esc(d.name)} <span class="tag">${esc(d.kind)}</span></h4><p>${split(d.text).map((s, si) => {
   const h = hit[di + ':' + si];
   return `<span class="s" data-k="${di}:${si}">${h ? `<mark>${esc(s)}<sup>${h.join(',')}</sup></mark>` : esc(s)}</span>`;
- }).join(' ')}</p></div>`).join('');
+ }).join(' ')}</p></div>`).join('') + (hidden.length ? `<div class="doc lock"><h4>${hidden.length} more document${hidden.length === 1 ? '' : 's'} locked</h4><p class="small muted">${(k => k[0].toUpperCase() + k.slice(1))([...new Set(hidden.map(d => d.kind))].join(' and '))} documents are not shared with your role. The agent read them; you see only its findings.</p></div>` : '');
 }
-function reportHTML(r) {
- return `<div class="report"><div class="top3">
+function reportHTML(r, docs) {
+ const R = docs ? role() : 'delta', ok = e => !docs || canDoc(docs[e.di]);
+ const promo = R === 'promoter';
+ return `<div class="report"><div class="top3" ${promo ? 'style="grid-template-columns:repeat(2,minmax(0,1fr))"' : ''}>
   <div><div class="small muted">RBI stage</div><div class="v" style="color:${SCOL[r.stage]}">${r.stage}</div></div>
   <div><div class="small muted">Days past due</div><div class="v">${r.dpd ?? '–'}</div></div>
-  <div><div class="small muted">Risk score</div><div class="v">${r.risk}<span class="small muted">/100</span></div></div></div>
+  ${promo ? '' : `<div><div class="small muted">Risk score</div><div class="v">${r.risk}<span class="small muted">/100</span></div></div>`}</div>
   <p style="margin:0 0 10px"><b>${esc(r.summary)}</b></p>
   <h3 style="margin-top:14px">Warning signs, with evidence</h3>
-  ${r.signals.length ? r.signals.map(s => `<div class="sig"><span class="n">${s.n}</span><div><b>${esc(s.s)}</b><span class="sev ${s.sev}">${s.sev}</span>${s.ev.map(e => `<span class="q">“${esc(e.q)}” (${esc(e.doc)})</span>`).join('')}</div></div>`).join('') : '<p class="muted">No warning signs found in these documents.</p>'}
+  ${r.signals.length ? r.signals.map(s => `<div class="sig"><span class="n">${s.n}</span><div><b>${esc(s.s)}</b><span class="sev ${s.sev}">${s.sev}</span>${s.ev.map(e => ok(e) ? `<span class="q">“${esc(e.q)}” (${esc(e.doc)})</span>` : `<span class="q">Evidence is in a ${esc(docs[e.di].kind)} document not shared with you.</span>`).join('')}</div></div>`).join('') : '<p class="muted">No warning signs found in these documents.</p>'}
   ${r.causes.length ? `<h3 style="margin-top:16px">Likely root causes</h3><ul class="clean">${r.causes.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
-  <h3>Next actions for the lender</h3><ul class="clean">${r.actions.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
-  ${r.missing.length ? `<h3>Missing information</h3><ul class="clean">${r.missing.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+  ${promo ? '' : `<h3>Next actions for the lender</h3><ul class="clean">${r.actions.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`}
+  ${r.missing.length && !promo ? `<h3>Missing information</h3><ul class="clean">${r.missing.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
  </div>`;
 }
 function diagView(c, r) {
- return `<div class="agentbar"><button class="btn" id="run">Run Diagnosis Agent again</button><span class="st" id="runst">Read ${c.docs.length} documents · every quote checked against the source</span></div>
+ return `<div class="agentbar">${sees().edit ? '<button class="btn" id="run">Run Diagnosis Agent again</button>' : ''}<span class="st" id="runst">Read ${c.docs.length} documents · every quote checked against the source</span></div>
  <div class="grid2"><div class="panel"><h2>Borrower file</h2><div id="docs">${docsHTML(c.docs, r)}</div></div>
- <div class="panel" id="rep">${reportHTML(r)}</div></div>`;
+ <div class="panel" id="rep">${reportHTML(r, c.docs)}</div></div>`;
 }
 
 function optRows(c) {
@@ -500,7 +542,7 @@ function optRows(c) {
 function leversHTML(c, r) {
  const on = pkg(c), d0 = DSCR0[c.id], d1 = dscr(c), eq = on.includes('equity') ? c.exposure * .15 : 0, mx = 2;
  const fit = LEVERS.filter(L => L.when(r)), rest = LEVERS.filter(L => !L.when(r));
- const row = (L, ok) => `<label class="lev ${on.includes(L.k) ? 'sel' : ''}"><input type="checkbox" data-lev="${L.k}" ${on.includes(L.k) ? 'checked' : ''}>
+ const row = (L, ok) => `<label class="lev ${on.includes(L.k) ? 'sel' : ''}"><input type="checkbox" data-lev="${L.k}" ${on.includes(L.k) ? 'checked' : ''} ${sees().edit ? '' : 'disabled'}>
   <span><b>${esc(L.name)}</b>${ok ? '' : ' <span class="tag">optional</span>'}<span class="small muted" style="display:block">Fixes: ${esc(L.fix)}</span><span class="small" style="display:block;margin-top:3px">${esc(lv(L, c))}</span></span>
   <span class="num small" style="font-weight:700">${L.d ? '+' + L.d.toFixed(2) : 'risk'}<span class="muted" style="display:block;font-weight:500">${L.d ? 'DSCR' : 'control'}</span></span></label>`;
  return `<div class="grid2" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr)"><div>
@@ -534,7 +576,7 @@ function plan(c) {
 function planView(c, r) {
  const o = OPT[S.choice[c.id]], opt = c.options.find(x => x[0] === S.choice[c.id]);
  return `<div class="grid2"><div class="panel"><h2>${esc(o.name)}</h2><p class="muted" style="margin-top:-6px">${esc(o.who)}${o.revival ? ` Package: ${pkg(c).length} levers, DSCR ${DSCR0[c.id].toFixed(2)} → ${dscr(c).toFixed(2)}.` : ''}</p>
- ${plan(c).map(([w, t, who]) => `<div class="ms"><span class="w">Week ${w}</span><span class="c" style="border-color:var(--or)"></span><span>${esc(t)}</span><span class="who">${esc(who)}</span></div>`).join('')}</div>
+ ${plan(c).map(([w, t, who]) => `<div class="ms ${role() === 'promoter' && /Borrower|Promoter/.test(who) ? 'mine' : ''}"><span class="w">Week ${w}</span><span class="c" style="border-color:var(--or)"></span><span>${esc(t)}</span><span class="who">${esc(who)}</span></div>`).join('')}</div>
  <div class="panel"><h3>Targets the lender signs off</h3><ul class="clean">
  ${o.revival ? `<li>DSCR at or above ${Math.min(dscr(c), 1.2).toFixed(2)} by month 6</li><li>Account back to Standard (0 days past due) by week 12</li><li>${esc(c.kpi.label)} from ${c.kpi.u0}% to ${c.kpi.uT}%</li><li>Collections through the lending bank from ${c.coll.c0}% to ${c.coll.cT}%</li><li>No new warning signs in the monthly diagnosis</li>`
   : `<li>Expected recovery ${opt[1]}% of exposure: ${money(c.exposure * opt[1] / 100)}</li><li>Completion in about ${opt[2]} months</li><li>Security preserved and insured until sale</li>`}
@@ -620,10 +662,10 @@ function afterCase() {
  const c = CASES.find(x => x.id === S.id), r = S.reps[c.id];
  app.querySelectorAll('[data-step]').forEach(b => b.onclick = () => { S.step = +b.dataset.step; render(); document.querySelector('.step.on').scrollIntoView({block:'nearest',inline:'center'}); });
  app.querySelectorAll('[data-lev]').forEach(b => b.onchange = () => { const k = b.dataset.lev, cur = pkg(c); S.levers[c.id] = b.checked ? [...cur, k] : cur.filter(x => x !== k); const y = scrollY; render(); scrollTo(0, y); });
- app.querySelectorAll('[data-opt]').forEach(b => { const go = () => { S.choice[c.id] = b.dataset.opt; render(); }; b.onclick = go; b.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }; });
+ if (sees().edit) app.querySelectorAll('[data-opt]').forEach(b => { const go = () => { S.choice[c.id] = b.dataset.opt; render(); }; b.onclick = go; b.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }; });
  const wk = document.getElementById('wk');
  if (wk) wk.oninput = () => { S.week[c.id] = +wk.value; const y = window.scrollY; render(); window.scrollTo(0, y); document.getElementById('wk').focus(); };
- if (S.step === 0) { document.getElementById('run').onclick = () => scan(c.docs, r); if (!S.scanned[c.id]) { S.scanned[c.id] = 1; scan(c.docs, r); } }
+ if (S.step === 0) { const rb = document.getElementById('run'); if (rb) rb.onclick = () => scan(c.docs, r); if (!S.scanned[c.id]) { S.scanned[c.id] = 1; scan(c.docs, r); } }
  if (S.step === 4 && OPT[S.choice[c.id]].revival) {
   const key = S.choice[c.id], all = [...Array(27).keys()].map(i => sim(c, r, key, i)), now = S.week[c.id];
   chart(document.getElementById('c1'), [{v: all.map(x => x.dpd), col: 'var(--ink)', now}], 140, [[60, 90, 'var(--s3)'], [90, 140, 'var(--s4)']]);
@@ -709,9 +751,7 @@ function howView() {
 
 app.addEventListener('click', e => { const t = e.target.closest('[data-go]'); if (t) location.hash = t.dataset.go; });
 app.addEventListener('keydown', e => { const t = e.target.closest('[data-go]'); if (t && e.key === 'Enter') location.hash = t.dataset.go; });
-const asSel = document.getElementById('as');
-asSel.innerHTML = PARTIES.map(p => `<option value="${p.id}">${esc(p.name)}${p.id === 'all' ? '' : ' (' + esc(p.kind) + ')'}</option>`).join('');
-asSel.onchange = () => { S.as = asSel.value; render(); };
+document.getElementById('who').addEventListener('click', e => { if (e.target.closest('#out')) { S.as = null; try { localStorage.removeItem('deltaAs'); } catch (x) {} location.hash = 'portfolio'; route(); } });
 addEventListener('hashchange', route);
 route();
 }
