@@ -170,6 +170,7 @@ ul.clean li{margin:3px 0}
 .fbd::backdrop{background:color-mix(in srgb,var(--ink) 35%,transparent)}.fbd textarea,.fbd input,.fbd select{width:100%;box-sizing:border-box}
 .apdocs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 14px}.apwrap{grid-column:1/-1}.apwrap h3{margin-top:0}.apgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px;margin-bottom:6px}.apg{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card)}.apg.t{grid-column:1/-1;border-color:color-mix(in srgb,var(--or) 40%,var(--line))}.apgh{display:block;font-size:13px;margin-bottom:6px}.apg .apdocs{margin:0}
 .apdocs span{display:inline-block;line-height:1.35;padding:5px 10px;border-radius:999px;background:var(--grsoft);font-size:12.5px;color:var(--ink)}.apdocs b{font-size:13.5px;color:var(--gr)}.apdocs span.t{background:var(--orsoft)}.apdocs span.t b{color:var(--or)}
+.cband{display:flex;flex-direction:column;gap:6px;margin:26px 0 0;padding:16px 18px;border-radius:14px;background:var(--gr);color:#fff}.cband b{font-size:20px}.cband span{max-width:80ch;opacity:.95}.cband .btn{align-self:flex-start;background:#fff;color:var(--gr);border-color:#fff;margin-top:6px}
 .npap{margin-top:16px;border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
 .npay{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
 .npay>div{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--s4) var(--r),var(--card));border:2px solid transparent}
@@ -300,7 +301,7 @@ footer{border-top:1px solid var(--line);padding-block:20px;font-size:14px;color:
 <body>
 <header class="top"><div class="wrap">
  <a class="brand" href="#home"><img src="delta_logo.png" alt="Delta"><b>Delta Si.x</b><span>Stressed Asset Desk</span></a>
- <nav><a href="#home" id="nav-home">Home</a><a href="#portfolio" id="nav-pf">Portfolio</a><a href="#new" id="nav-new">Live data feed</a><a href="#lifecycle" id="nav-life">Loan lifecycle</a><a href="#how" id="nav-how">How it works</a></nav>
+ <nav><a href="#home" id="nav-home">Home</a><a href="#rules" id="nav-rules">RBI &amp; CAG</a><a href="#portfolio" id="nav-pf">Portfolio</a><a href="#new" id="nav-new">Live data feed</a><a href="#lifecycle" id="nav-life">Loan lifecycle</a><a href="#how" id="nav-how">How it works</a></nav>
  <span class="asw small" id="who"></span>
 </div></header>
 <div class="demo"><div class="wrap"><b>Demo.</b> Every company, person and figure here is made up for illustration. No real borrower data. Not a credit decision.</div></div>
@@ -709,6 +710,8 @@ function route() {
  document.getElementById('nav-pf').hidden = !S.as;
  document.getElementById('nav-new').hidden = !S.as;
  document.getElementById('nav-home').className = h === 'home' ? 'on' : '';
+ document.getElementById('nav-rules').className = h === 'rules' ? 'on' : '';
+ if (h === 'rules') { S.view = 'rules'; ['nav-pf','nav-new','nav-how','nav-life'].forEach(i => document.getElementById(i).className = ''); render(); window.scrollTo(0, 0); return; }
  if (h === 'home') { S.view = 'home'; ['nav-pf','nav-new','nav-how','nav-life'].forEach(i => document.getElementById(i).className = ''); render(); window.scrollTo(0, 0); return; }
  if (!S.as) { S.view = ['how','lifecycle'].includes(h) ? h : 'login'; ['nav-pf','nav-new'].forEach(i => document.getElementById(i).className = ''); document.getElementById('nav-how').className = S.view === 'how' ? 'on' : ''; document.getElementById('nav-life').className = S.view === 'lifecycle' ? 'on' : ''; render(); window.scrollTo(0, 0); return; }
  if (h === 'new') { S.view = 'new'; ['nav-pf','nav-how','nav-life'].forEach(i => document.getElementById(i).className = ''); document.getElementById('nav-new').className = 'on'; render(); window.scrollTo(0, 0); return; }
@@ -726,7 +729,7 @@ function route() {
  render(); window.scrollTo(0, 0);
 }
 function render() {
- app.innerHTML = S.view === 'room' ? roomView() : S.view === 'prospect' ? prospectHome() : S.view === 'home' ? homeView() : S.view === 'login' ? loginView() : S.view === 'case' ? caseView() : S.view === 'new' ? newView() : S.view === 'how' ? howView() : S.view === 'lifecycle' ? lifeView() : S.view === 'reg' ? regView() : portfolioView();
+ app.innerHTML = S.view === 'rules' ? rulesView() : S.view === 'room' ? roomView() : S.view === 'prospect' ? prospectHome() : S.view === 'home' ? homeView() : S.view === 'login' ? loginView() : S.view === 'case' ? caseView() : S.view === 'new' ? newView() : S.view === 'how' ? howView() : S.view === 'lifecycle' ? lifeView() : S.view === 'reg' ? regView() : portfolioView();
  if (S.view === 'case') afterCase();
  if (S.view === 'new') afterNew();
  const us = document.getElementById('unit'); if (us) us.onchange = () => { S.unit = us.value; render(); };
@@ -809,7 +812,7 @@ function homeView() {
  <p>Delta keeps the system efficient and productive by catching stress early, fixing it fast and, when an asset must change hands, moving it to a new owner while it still works. Every day saved is value saved for lenders, workers and the exchequer.</p>
  <p class="small muted">Sources: write-offs, Indian Express, 24 Nov 2026; recapitalisation, Lok Sabha reply, Feb 2022.</p></div>
  <div class="panel"><h3>Who gains: first the nation and the taxpayer</h3>${eco.map(([h, t], i) => `<div class="sig" style="grid-template-columns:44px minmax(0,1fr);align-items:start${i ? '' : ';background:var(--grsoft);border-radius:10px;padding:12px;border:0'}">${icon(['nation','bank','investor','promoter','gov','people'][i], 'ic sm')}<div><b style="${i ? '' : 'font-size:18px;color:var(--gr)'}">${h}</b><span class="q" style="${i ? '' : 'color:var(--ink)'}">${t}</span></div></div>`).join('')}</div></div>
- <h2 style="margin-top:34px">Compliance, security and confidentiality</h2><p class="muted" style="margin-top:-6px;max-width:70ch">Delta is built to meet the audit, data security, safety and non-disclosure standards that banks require, with certification by accredited agencies.</p>
+ <div class="cband"><b>Delta handles all regulatory compliance and conformity.</b><span>Every RBI, SEBI, CAG, MCA, GST, income tax and DPDP requirement that touches an asset is tracked by its agent: returns and reports filed on time, SMA and NPA reporting, provisioning, KYC, covenants and the full audit trail, each backed by evidence.</span><a href="#rules" class="btn ghost sm">RBI &amp; CAG rules</a></div><h2 style="margin-top:34px">Compliance, security and confidentiality</h2><p class="muted" style="margin-top:-6px;max-width:70ch">Delta is built to meet the audit, data security, safety and non-disclosure standards that banks require, with certification by accredited agencies.</p>
  <div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(19em,1fr))">${certs.map(([h, t]) => `<div class="kpi" style="display:grid;grid-template-columns:44px minmax(0,1fr);gap:0 12px">${icon('shield', 'ic sm')}<div><b>${h}</b><span class="small" style="display:block;margin-top:4px">${t}</span><span class="tag" style="margin-top:8px">Certification in progress</span></div></div>`).join('')}</div>
  <p class="small muted">Status shown is for the demo. Each certificate and its issuing agency will be listed here once issued.</p>`;
 }
@@ -1246,6 +1249,52 @@ function afterNew() {
 }
 
 /* ---------- How it works ---------- */
+/* ---------- RBI & CAG: regulators, rules and the latest on SI / AI (status as of 4 Dec 2026) ---------- */
+const REGS = [
+ ['Reserve Bank of India (RBI)','https://rbi.org.in','Regulates banks, NBFCs, payment and settlement systems, monetary policy and foreign exchange (FEMA), under the RBI Act, 1934 and the Banking Regulation Act, 1949.'],
+ ['Comptroller and Auditor General of India (CAG)','https://cag.gov.in','Audits the accounts of the Union and the States and of government companies, including public sector financial institutions and government schemes. Moving to data-led and remote audit.'],
+ ['Securities and Exchange Board of India (SEBI)','https://www.sebi.gov.in','Governs capital and securities markets, stock exchanges, market intermediaries and investor protection.'],
+ ['Department of Financial Services (DFS), Ministry of Finance','https://financialservices.gov.in','Administers banking, insurance and pension laws, oversees public sector banks and financial institutions, and runs financial inclusion schemes.'],
+ ['Insurance Regulatory and Development Authority of India (IRDAI)','https://irdai.gov.in','Regulates and licenses insurers, intermediaries and insurance business.'],
+ ['Pension Fund Regulatory and Development Authority (PFRDA)','https://pfrda.org.in','Oversees pension schemes such as the National Pension System (NPS) and Atal Pension Yojana.'],
+ ['International Financial Services Centres Authority (IFSCA)','https://www.ifsca.gov.in','Regulates financial products, services and institutions in India\'s International Financial Services Centres (GIFT City).'],
+ ['Insolvency and Bankruptcy Board of India (IBBI)','https://ibbi.gov.in','Regulates insolvency professionals and processes under the IBC; cases are heard by the NCLT.'],
+ ['Ministry of Electronics and IT (MeitY) and CERT-In','https://www.meity.gov.in','Sets India\'s AI governance approach and data protection rules; CERT-In sets cyber security incident reporting rules.']];
+const RULES = [
+ ['RBI Act, 1934 and Banking Regulation Act, 1949','The base laws for RBI and for every bank.'],
+ ['Prudential Framework for Resolution of Stressed Assets (RBI, 7 June 2019)','Lenders must review a default within 30 days and agree a resolution plan; SMA-0, SMA-1 and SMA-2 classes and CRILC reporting.'],
+ ['Asset classification, provisioning and income recognition (IRACP)','NPA after 90 days past due; provisioning by age of NPA. RBI\'s new directions issued in 2026 move banks to expected credit loss (ECL) provisioning from 1 April 2027.'],
+ ['SARFAESI Act, 2002','Lets secured lenders enforce security without going to court, and sell loans to asset reconstruction companies (ARCs).'],
+ ['Insolvency and Bankruptcy Code, 2016','Time-bound resolution or liquidation of companies through the NCLT.'],
+ ['Fraud risk management directions (RBI, 2024)','Early warning signals, red-flagging of accounts and a fair hearing before an account is classified as fraud.'],
+ ['IT and outsourcing directions (RBI, 2023)','Rules for IT governance and for outsourcing IT services, including cloud and third-party models.'],
+ ['Know Your Customer master direction (RBI)','Customer due diligence and periodic KYC updates.'],
+ ['Digital lending directions (RBI)','Rules for loans sourced or serviced through digital channels and lending service providers.'],
+ ['Digital Personal Data Protection Act, 2023 and Rules, 2025','Consent, purpose limits and safeguards for personal data.'],
+ ['CERT-In directions, 2022','Report cyber security incidents within 6 hours and keep logs.']];
+const SIREG = [
+ ['RBI FREE-AI report','13 Aug 2025','Final committee report','Framework for the Responsible and Ethical Enablement of AI: 7 sutras (trust, people first, innovation over restraint, fairness, accountability, understandable by design, safety and resilience) and 26 recommendations. RBI encourages banks to use AI, with board-approved AI policies, human oversight and audit trails.'],
+ ['RBI draft guidance on model risk management','24 Jun 2026','Draft','Covers all models, including AI and third-party models: validation, explainability, controls on wrong answers (hallucination), red-teaming, human oversight and a kill switch.'],
+ ['RBI Utkarsh 2029 strategy','10 Apr 2026','Plan','Lists a framework on the use of AI in the financial sector among RBI\'s goals.'],
+ ['India AI Governance Guidelines (MeitY)','Nov 2025','Final guidelines','India\'s national approach: use existing laws and sector regulators, with principles of trust, accountability and human oversight.'],
+ ['SEBI guidelines on AI and ML','Jun 2025 draft; Nov 2026 announced','Draft, final due','Responsible use of AI by market participants: disclosure, accountability and a human in the loop. SEBI said in Nov 2026 it will soon issue detailed guidelines.'],
+ ['CAG data-led and remote audit','Sep 2025 onwards','In use','CAG is moving to remote, data-led audit using analytics and AI across the bodies it audits.']];
+const FIT = [
+ ['Every finding backed by evidence','Each warning sign is quoted word for word from its source document: FREE-AI\'s accountability and understandable-by-design sutras, and the audit trail CAG and statutory auditors ask for.'],
+ ['Human sign-off at every stage','Credit officers, committees and lenders approve each step; the agent advises. This is the human oversight RBI, MeitY and SEBI ask for.'],
+ ['RBI SMA and NPA language built in','Stages, CRILC-style reporting, NPA ageing and provisioning follow RBI\'s stressed assets framework and IRACP norms.'],
+ ['Model risk ready','Agents are trained and tested on sealed exams, versioned and approved before use, in line with RBI\'s draft model risk guidance.'],
+ ['Data protection and security','Built for RBI\'s IT outsourcing directions, the DPDP Act and CERT-In rules; deployable in Delta Cloud, a dedicated cloud or on premises.']];
+function rulesView() {
+ const card = ([n, u, d]) => `<div class="src"><b><a href="${u}" target="_blank" rel="noopener" style="color:inherit">${esc(n)}</a></b><span class="small muted">${esc(d)}</span></div>`;
+ return `<h1>RBI &amp; CAG: rules for banks and FIs, and the latest on SI</h1><p class="muted" style="max-width:70ch">Who regulates and audits banks and financial institutions in India, the rules Delta Si.x is built around, and what regulators now say about using super intelligence (SI) and AI in banking. Status as of 4 December 2026; always check the regulator's own website before relying on it.</p>
+ <div class="cband"><b>Delta handles all regulatory compliance and conformity.</b><span>Every RBI, SEBI, CAG, MCA, GST, income tax and DPDP requirement that touches an asset is tracked by its agent: returns and reports filed on time, SMA and NPA reporting, provisioning, KYC, covenants and the full audit trail, each backed by evidence.</span></div>
+ <h2 style="margin-top:26px">Regulators, auditors and ministries</h2><div class="srcs" style="margin-top:10px">${REGS.map(card).join('')}</div>
+ <h2 style="margin-top:30px">Latest on SI / AI in banking and finance</h2><div class="scroll"><table class="pf"><thead><tr><th>Guidance</th><th>Date</th><th>Status</th><th>What it says</th></tr></thead><tbody>${SIREG.map(([n, d, st, w]) => `<tr><td><b>${esc(n)}</b></td><td class="small" style="white-space:nowrap">${esc(d)}</td><td><span class="tag">${esc(st)}</span></td><td class="small">${esc(w)}</td></tr>`).join('')}</tbody></table></div>
+ <h2 style="margin-top:30px">Key laws and directions for banks and FIs</h2><div class="srcs" style="margin-top:10px">${RULES.map(([n, d]) => `<div class="src"><b>${esc(n)}</b><span class="small muted">${esc(d)}</span></div>`).join('')}</div>
+ <h2 style="margin-top:30px">How Delta Si.x meets them</h2><div class="srcs" style="margin-top:10px">${FIT.map(([n, d]) => `<div class="src" style="background:var(--grsoft);border-color:transparent"><b>${esc(n)}</b><span class="small">${esc(d)}</span></div>`).join('')}</div>
+ <p class="small muted" style="margin-top:18px">Summaries are Delta's plain-language reading, not legal advice. Delta Si.x is not endorsed by RBI, CAG or any regulator.</p>`;
+}
 function howView() {
  const k = CASES.find(x => x.id === 'kaveri'), kr = S.reps.kaveri, kb = best(k), kpv = k.options.filter(o => !OPT[o[0]].revival).map(o => pv(o[1], o[2], k.exposure)).sort((a, b) => b - a)[0], ks = sim(k, kr, 'stepin', 26);
  const st = [
