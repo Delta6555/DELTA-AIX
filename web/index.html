@@ -111,6 +111,12 @@ ul.clean li{margin:3px 0}
 .opt .val{font-weight:800;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
 .opt .why{font-size:14px;color:var(--muted)}
 .rec{display:inline-block;background:var(--gr);color:#fff;font-size:12px;font-weight:800;border-radius:6px;padding:1px 7px;margin-left:6px}
+.lev{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:12px;align-items:start;padding:12px 14px;border:1px solid var(--line);border-radius:12px;margin-top:8px;cursor:pointer;background:var(--card)}
+.lev.sel{border-color:var(--or);background:color-mix(in srgb,var(--orsoft) 45%,var(--card))}
+.lev input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--or)}
+.dsc{position:relative;height:10px;background:var(--soft);border-radius:5px;margin:10px 0 12px}
+.dsc i{position:absolute;top:50%;width:16px;height:16px;border-radius:50%;transform:translate(-50%,-50%);border:2px solid var(--card)}
+.dsc s{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
 .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--muted);margin:4px 0 14px}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 .clock{position:sticky;top:calc(env(safe-area-inset-top,0px) + 62px);z-index:4;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px}
@@ -250,6 +256,35 @@ const OPT = {
  ibc:{name:'Insolvency under IBC', revival:false, who:'Creditor files at NCLT; a resolution professional runs the company. Long timelines and deep haircuts are common.',
   ms:[[0,'Section 7 application filed at NCLT','Bank'],[12,'Application admitted; moratorium starts','NCLT'],[16,'Committee of creditors formed','Bank'],[26,'Resolution plans invited (process continues)','RP']]}
 };
+/* ---------- Resolution levers (combined into a package for a revival route) ---------- */
+const DSCR0 = {sunrise:.82, kaveri:.61, godavari:.68, nilgiri:.9, coastal:.72, deccan:.45};
+const has = (r, ...names) => r.signals.some(x => names.includes(x.s));
+const LEVERS = [
+ {k:'debt', name:'Debt restructuring', d:.30, wk:2, who:'Bank', fix:'Repayments the cash flow cannot carry',
+  what:'Extend tenor by 2 to 3 years, 6-month moratorium on principal, overdue interest converted to a funded interest term loan (FITL).', when:r => true},
+ {k:'equity', name:'Equity infusion', d:.15, wk:6, who:'Promoter or investor', fix:'Thin equity; lender carrying all the risk',
+  what:c => `Fresh equity of about ${money(c.exposure * .15)} from the promoter or a non-promoter investor; Delta may take equity case by case.`, when:r => true},
+ {k:'wc', name:'Working capital restructuring', d:.12, wk:3, who:'Bank', fix:'Limits out of line with the real cash cycle',
+  what:'Reassess drawing power on verified stock and the actual cycle; convert the irregular cash credit into a working capital term loan (WCTL).', when:r => has(r, 'Receivables piling up', 'Late or missing stock statements', 'Cheques or ECS returned', 'Stock short on verification')},
+ {k:'video', name:'Factory compliance by video on stocks', d:.05, wk:2, who:'Delta', fix:'Stock that cannot be trusted',
+  what:'Daily geo-tagged, time-stamped video of stock and plant. The Vision Agent counts bags, bales or pallets, matches them to the stock statement and flags any gap the same day.', when:r => true},
+ {k:'tra', name:'Cash control through escrow (TRA)', d:.08, wk:4, who:'Borrower', fix:'Sales proceeds bypassing the lender',
+  what:'All collections routed into a trust and retention account; the Finance Agent sweeps instalments first and checks every payout.', when:r => has(r, 'Collections leaving the bank', 'Cheques or ECS returned', 'Related-party advances')},
+ {k:'recv', name:'Release stuck receivables', d:.07, wk:5, who:'Borrower + Delta', fix:'Cash locked up with slow-paying buyers',
+  what:'Discount invoices on TReDS or through factoring; debtor confirmations and a collection drive on the oldest dues.', when:r => has(r, 'Receivables piling up')},
+ {k:'ops', name:'Operations turnaround', d:.18, wk:8, who:'Delta', fix:'Asset running well below capacity',
+  what:c => c.type === 'Warehouse' ? 'Sign new anchor clients and FPO storage contracts; pledge-finance tie-ups to refill the space.' : 'Restart idle lines against a confirmed order book; cut power and raw-material cost per unit.', when:r => has(r, 'Operations slowing')},
+ {k:'gov', name:'Governance and forensic review', d:0, wk:4, who:'Bank', fix:'Possible diversion; key people leaving',
+  what:'Forensic audit of related-party flows, recovery of the advances, an independent CFO and a nominee director on the board.', when:r => has(r, 'Related-party advances', 'Key people leaving', 'Statutory auditor resigned', "Auditor's emphasis or going-concern doubt")},
+ {k:'stat', name:'Regularise insurance and statutory dues', d:0, wk:1, who:'Borrower', fix:'Uninsured security; tax and PF arrears',
+  what:'Renew insurance with the bank as loss payee; clear GST and PF arrears under an agreed schedule.', when:r => has(r, 'Insurance lapsed', 'Statutory dues delayed')},
+ {k:'noncore', name:'Sell non-core assets', d:.06, wk:12, who:'Borrower', fix:'Cash tied up outside the main business',
+  what:'Sell surplus land, idle machinery or group investments; proceeds go to the lender first.', when:r => r.risk >= 60}
+];
+const lv = (L, c) => typeof L.what === 'function' ? L.what(c) : L.what;
+const pkg = c => S.levers[c.id] ??= LEVERS.filter(L => L.when(S.reps[c.id])).map(L => L.k);
+const dscr = c => DSCR0[c.id] + pkg(c).reduce((a, k) => a + LEVERS.find(L => L.k === k).d, 0);
+
 const pv = (pct, m, E) => E * pct / 100 / (1 + DISC) ** (m / 12);
 
 /* ---------- Diagnosis engine (demo stand-in for the Claude-based agent) ---------- */
@@ -315,7 +350,7 @@ function sim(c, rep, key, w) {
 }
 
 /* ---------- State and routing ---------- */
-const S = {view:'portfolio', id:null, step:0, choice:{}, week:{}, reps:{}, scanned:{}, upload:null};
+const S = {view:'portfolio', id:null, step:0, choice:{}, week:{}, reps:{}, scanned:{}, upload:null, levers:{}};
 CASES.forEach(c => { S.reps[c.id] = diagnose(c.name, c.docs); S.choice[c.id] = best(c).key; S.week[c.id] = 12; });
 function best(c) {
  return c.options.map(([key, pct, m]) => ({key, pct, m, rec: c.exposure * pct / 100, pv: pv(pct, m, c.exposure)})).sort((a, b) => b.pv - a.pv)[0];
@@ -421,9 +456,26 @@ function optRows(c) {
   <div class="bar"><i style="width:${o.pct}%"></i><i class="pv" style="width:${o.p / c.exposure * 100}%"></i></div>
   <div class="val">₹${inr(o.p)} Cr<div class="small muted" style="font-weight:500">USD ${usd(o.p)} Mn · ${o.pct}% in ${o.m} mo</div></div></div>`).join('');
 }
+function leversHTML(c, r) {
+ const on = pkg(c), d0 = DSCR0[c.id], d1 = dscr(c), eq = on.includes('equity') ? c.exposure * .15 : 0, mx = 2;
+ const fit = LEVERS.filter(L => L.when(r)), rest = LEVERS.filter(L => !L.when(r));
+ const row = (L, ok) => `<label class="lev ${on.includes(L.k) ? 'sel' : ''}"><input type="checkbox" data-lev="${L.k}" ${on.includes(L.k) ? 'checked' : ''}>
+  <span><b>${esc(L.name)}</b>${ok ? '' : ' <span class="tag">optional</span>'}<span class="small muted" style="display:block">Fixes: ${esc(L.fix)}</span><span class="small" style="display:block;margin-top:3px">${esc(lv(L, c))}</span></span>
+  <span class="num small" style="font-weight:700">${L.d ? '+' + L.d.toFixed(2) : 'risk'}<span class="muted" style="display:block;font-weight:500">${L.d ? 'DSCR' : 'control'}</span></span></label>`;
+ return `<div class="grid2" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr)"><div>
+ <h2>Resolution package</h2><p class="muted small" style="margin-top:-6px">The Strategy Agent ticks the levers that answer this case's warning signs. Untick or add levers to build the package.</p>
+ ${fit.map(L => row(L, true)).join('')}${rest.length ? `<details style="margin-top:6px"><summary class="small" style="cursor:pointer;font-weight:700">More levers (${rest.length})</summary>${rest.map(L => row(L, false)).join('')}</details>` : ''}</div>
+ <div class="panel" style="position:sticky;top:80px"><h3>What the package does</h3>
+ <div class="small muted">Debt service cover (DSCR)</div>
+ <div style="font-size:30px;font-weight:800;letter-spacing:-.02em;color:${d1 >= 1.2 ? 'var(--gr)' : 'var(--s3)'}">${d0.toFixed(2)} → ${d1.toFixed(2)}</div>
+ <div class="dsc"><i style="left:${d0 / mx * 100}%;background:var(--s3)"></i><i style="left:${Math.min(d1, mx) / mx * 100}%;background:${d1 >= 1.2 ? 'var(--gr)' : 'var(--s2)'}"></i><s style="left:${1.2 / mx * 100}%"></s></div>
+ <p class="small">${d1 >= 1.2 ? 'Clears the 1.20 cover most lenders ask for.' : `Short of the 1.20 cover most lenders ask for; add levers or choose an exit route.`}</p>
+ <p class="small" style="margin:0">${on.length} levers · fresh money needed: <b>${eq ? money(eq) : 'none'}</b></p>
+ <p class="small muted">DSCR effects are illustrative for this sample case. A live case models them on the asset twin and the borrower's cash flow.</p></div></div>`;
+}
 function solView(c, r) {
  const b = best(c);
- return `<div class="grid2" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr)"><div>
+ return leversHTML(c, r) + `<div class="grid2" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr);margin-top:30px"><div>
  <h2>Recovery routes compared</h2>
  <div class="legend"><span><i style="background:var(--gr)"></i>Present value at ${DISC * 100}% a year</span><span><i style="background:var(--s1)"></i>Expected recovery, % of exposure</span></div>
  <div id="opts">${optRows(c)}</div><p class="small muted">Click a route to choose it. The plan, tracking and results follow your choice.</p></div>
@@ -433,12 +485,17 @@ function solView(c, r) {
  <p class="small muted">Recovery rates and timelines are Delta's illustrative estimates for this sample case. A live case uses valuations, the asset twin and the lender's own recovery history.</p></div></div>`;
 }
 
+function plan(c) {
+ const o = OPT[S.choice[c.id]];
+ if (!o.revival) return o.ms;
+ return [...o.ms, ...pkg(c).map(k => LEVERS.find(L => L.k === k)).map(L => [L.wk, L.name + ': ' + lv(L, c).split(/[.;] /)[0], L.who])].sort((a, b) => a[0] - b[0]);
+}
 function planView(c, r) {
  const o = OPT[S.choice[c.id]], opt = c.options.find(x => x[0] === S.choice[c.id]);
- return `<div class="grid2"><div class="panel"><h2>${esc(o.name)}</h2><p class="muted" style="margin-top:-6px">${esc(o.who)}</p>
- ${o.ms.map(([w, t, who]) => `<div class="ms"><span class="w">Week ${w}</span><span class="c" style="border-color:var(--or)"></span><span>${esc(t)}</span><span class="who">${esc(who)}</span></div>`).join('')}</div>
+ return `<div class="grid2"><div class="panel"><h2>${esc(o.name)}</h2><p class="muted" style="margin-top:-6px">${esc(o.who)}${o.revival ? ` Package: ${pkg(c).length} levers, DSCR ${DSCR0[c.id].toFixed(2)} → ${dscr(c).toFixed(2)}.` : ''}</p>
+ ${plan(c).map(([w, t, who]) => `<div class="ms"><span class="w">Week ${w}</span><span class="c" style="border-color:var(--or)"></span><span>${esc(t)}</span><span class="who">${esc(who)}</span></div>`).join('')}</div>
  <div class="panel"><h3>Targets the lender signs off</h3><ul class="clean">
- ${o.revival ? `<li>Account back to Standard (0 days past due) by week 12</li><li>${esc(c.kpi.label)} from ${c.kpi.u0}% to ${c.kpi.uT}%</li><li>Collections through the lending bank from ${c.coll.c0}% to ${c.coll.cT}%</li><li>No new warning signs in the monthly diagnosis</li>`
+ ${o.revival ? `<li>DSCR at or above ${Math.min(dscr(c), 1.2).toFixed(2)} by month 6</li><li>Account back to Standard (0 days past due) by week 12</li><li>${esc(c.kpi.label)} from ${c.kpi.u0}% to ${c.kpi.uT}%</li><li>Collections through the lending bank from ${c.coll.c0}% to ${c.coll.cT}%</li><li>No new warning signs in the monthly diagnosis</li>`
   : `<li>Expected recovery ${opt[1]}% of exposure: ${money(c.exposure * opt[1] / 100)}</li><li>Completion in about ${opt[2]} months</li><li>Security preserved and insured until sale</li>`}
  </ul><h3>Agents on this case</h3><ul class="clean"><li>Diagnosis Agent: monthly re-diagnosis of the full file</li><li>Monitoring Agent: daily meters, stock and bank feeds</li><li>Finance Agent: cash flow, escrow and covenant checks</li><li>Resolution Agent: milestones, notices and documents</li></ul>
  <p class="small muted">Every agent action is logged. Humans at the lender and at Delta approve each milestone.</p></div></div>`;
@@ -459,7 +516,7 @@ function implView(c, r) {
   [20,`Monitoring Agent: ${c.kpi.label.toLowerCase()} ${sim(c, r, key, 20).u}%.`],
   [26,'Results review pack sent to the lender.']].filter(x => x[0] <= w);
  return clockHTML(c) + `<div class="grid2"><div class="panel"><h2>Milestones</h2>
- ${o.ms.map(([mw, t, who]) => `<div class="ms ${mw <= w ? 'done' : ''}"><span class="w">Week ${mw}</span><span class="c"></span><span>${esc(t)}</span><span class="who">${esc(who)}</span></div>`).join('')}</div>
+  ${plan(c).map(([mw, t, who]) => `<div class="ms ${mw <= w ? 'done' : ''}"><span class="w">Week ${mw}</span><span class="c"></span><span>${esc(t)}</span><span class="who">${esc(who)}</span></div>`).join('')}</div>
  <div class="panel"><h2>Agent activity</h2>${o.revival ? `<div class="log">${log.length ? log.reverse().map(([lw, t]) => `<div><b>W${lw}</b>${esc(t)}</div>`).join('') : '<div class="muted">Nothing yet. Move the slider forward.</div>'}</div>`
   : `<p class="muted">This route ends with an exit, so agents track notices, deadlines and bids rather than the plant. ${w >= o.ms[o.ms.length - 1][0] ? 'All milestones are done.' : `Next: ${esc(o.ms.find(m => m[0] > w)[1])}.`}</p>`}</div></div>`;
 }
@@ -521,6 +578,7 @@ function resultView(c, r) {
 function afterCase() {
  const c = CASES.find(x => x.id === S.id), r = S.reps[c.id];
  app.querySelectorAll('[data-step]').forEach(b => b.onclick = () => { S.step = +b.dataset.step; render(); document.querySelector('.step.on').scrollIntoView({block:'nearest',inline:'center'}); });
+ app.querySelectorAll('[data-lev]').forEach(b => b.onchange = () => { const k = b.dataset.lev, cur = pkg(c); S.levers[c.id] = b.checked ? [...cur, k] : cur.filter(x => x !== k); const y = scrollY; render(); scrollTo(0, y); });
  app.querySelectorAll('[data-opt]').forEach(b => { const go = () => { S.choice[c.id] = b.dataset.opt; render(); }; b.onclick = go; b.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }; });
  const wk = document.getElementById('wk');
  if (wk) wk.oninput = () => { S.week[c.id] = +wk.value; const y = window.scrollY; render(); window.scrollTo(0, y); document.getElementById('wk').focus(); };
