@@ -165,6 +165,9 @@ ul.clean li{margin:3px 0}
 .btn.sm{padding:5px 12px;min-height:32px;font-size:13px}
 .mail{margin-top:14px;border-color:var(--or)}.mrow{display:grid;grid-template-columns:70px 1fr;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}.mrow span{color:var(--muted)}
 .mbody{margin-top:10px;font-size:14px;line-height:1.55}.mbody ul{margin:6px 0 8px;padding-left:20px}
+.fbbtn{position:fixed;right:16px;bottom:16px;z-index:40;border:0;border-radius:999px;padding:11px 18px;background:var(--or);color:#fff;font:800 14px Manrope,system-ui,sans-serif;box-shadow:0 6px 18px color-mix(in srgb,var(--ink) 22%,transparent);cursor:pointer}
+.fbd{border:1px solid var(--line);border-radius:16px;padding:20px;max-width:min(520px,calc(100vw - 32px));width:100%;background:var(--card);color:var(--ink)}
+.fbd::backdrop{background:color-mix(in srgb,var(--ink) 35%,transparent)}.fbd textarea,.fbd input,.fbd select{width:100%;box-sizing:border-box}
 .npap{margin-top:16px;border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
 .npay{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
 .npay>div{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--s4) var(--r),var(--card));border:2px solid transparent}
@@ -299,6 +302,15 @@ footer{border-top:1px solid var(--line);padding-block:20px;font-size:14px;color:
 </div></header>
 <div class="demo"><div class="wrap"><b>Demo.</b> Every company, person and figure here is made up for illustration. No real borrower data. Not a credit decision.</div></div>
 <main class="wrap" id="app"><p class="muted">Loading the desk…</p></main>
+<button class="fbbtn" id="fbopen" type="button">Give your inputs</button>
+<dialog id="fb" class="fbd"><form method="dialog" id="fbform"><h2 style="margin:0 0 4px">Your inputs on the Delta AIx app</h2><p class="small muted" style="margin:0 0 12px">Tell us what works, what is missing and what you would change. Your note opens in your email app, addressed to Delta, ready to send.</p>
+<label class="f" for="fbn">Your name</label><input type="text" id="fbn" autocomplete="name">
+<label class="f" for="fbo">Organisation and role</label><input type="text" id="fbo" placeholder="e.g. Credit head, a private bank">
+<label class="f" for="fbs">Which screen</label><select id="fbs"><option>Home page</option><option>Portfolio</option><option>A case (diagnosis, solutions, tracking)</option><option>Live data feed</option><option>Document checklist and reminders</option><option>Loan lifecycle</option><option>Investor room</option><option>Regulator or NCLT screen</option><option>The app as a whole</option></select>
+<label class="f" for="fbt">Your inputs</label><textarea id="fbt" rows="5" placeholder="What should Delta add, change or remove?"></textarea>
+<p id="fberr" class="small" style="color:var(--s4);margin:6px 0 0"></p>
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn" id="fbsend">Send to Delta</button><button type="button" class="btn ghost" id="fbcopy">Copy text</button><button type="button" class="btn ghost" id="fbclose">Close</button></div>
+<p class="small muted" style="margin:10px 0 0">Goes to Delta Tri P Ltd at csb@agropolis.in. Nothing is stored on this page.</p></form></dialog>
 <footer><div class="wrap">Delta AIx is the agentic AI platform of Delta Tri P Ltd. Money is shown in ₹ crore with USD million at ₹92.7968 per USD (RBI reference rate, 23 Nov 2026). Recovery and present-value figures are illustrative estimates; fee terms are shared only after an NDA.</div></footer>
 <script>
 {
@@ -1259,8 +1271,21 @@ app.addEventListener('click', e => { const t = e.target.closest('[data-go]'); if
 app.addEventListener('keydown', e => { const t = e.target.closest('[data-go]'); if (t && e.key === 'Enter') location.hash = t.dataset.go; });
 document.getElementById('who').addEventListener('click', e => { if (e.target.closest('#out')) { S.as = null; try { localStorage.removeItem('deltaAs'); } catch (x) {} location.hash = 'signin'; route(); } });
 addEventListener('hashchange', route);
+/* Feedback: opens the viewer's email app; nothing is stored */
+(() => {
+ const d = document.getElementById('fb'), g = id => document.getElementById(id), TO = 'csb@agropolis.in';
+ const scr = {home:'Home page', portfolio:'Portfolio', case:'A case (diagnosis, solutions, tracking)', new:'Live data feed', lifecycle:'Loan lifecycle', room:'Investor room', reg:'Regulator or NCLT screen'};
+ const text = () => `Name: ${g('fbn').value.trim()}\nOrganisation and role: ${g('fbo').value.trim()}\nScreen: ${g('fbs').value}\nSigned in as: ${S.as ? PN(S.as) : 'not signed in'}\n\n${g('fbt').value.trim()}`;
+ g('fbopen').onclick = () => { if (scr[S.view]) g('fbs').value = scr[S.view]; g('fberr').textContent = ''; d.showModal ? d.showModal() : d.setAttribute('open', ''); g('fbt').focus(); };
+ g('fbclose').onclick = () => d.close();
+ g('fbsend').onclick = () => { if (!g('fbt').value.trim()) { g('fberr').textContent = 'Please write your inputs first.'; return; }
+  const a = document.createElement('a'); a.href = `mailto:${TO}?subject=${encodeURIComponent('Delta AIx app: inputs on ' + g('fbs').value)}&body=${encodeURIComponent(text())}`; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove();
+  g('fberr').style.color = 'var(--gr)'; g('fberr').textContent = 'Your email app should open with the note ready. If it does not, use Copy text and email it to ' + TO + '.'; };
+ g('fbcopy').onclick = async () => { try { await navigator.clipboard.writeText(text()); g('fberr').style.color = 'var(--gr)'; g('fberr').textContent = 'Copied. Paste it into an email to ' + TO + '.'; } catch (e) { g('fberr').textContent = 'Copy is blocked here. Select the text and copy it by hand.'; } };
+})();
 route();
 }
+
 </script>
 </body>
 </html>
