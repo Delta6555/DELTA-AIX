@@ -20,7 +20,7 @@
 --bg:light-dark(#ffffff,#14120f);--soft:light-dark(#f6f4f0,#1d1a16);--card:light-dark(#ffffff,#1a1814);
 --ink:light-dark(#1d1a17,#f1ede6);--muted:light-dark(#655e56,#a9a197);--line:light-dark(#e6e0d7,#34302a);
 --or:light-dark(#d9650f,#f08a35);--orsoft:light-dark(#fdeedf,#3a2614);--gr:light-dark(#3f8a1f,#7cc451);--grsoft:light-dark(#e8f4df,#1f3317);
---s0:light-dark(#3f8a1f,#7cc451);--s1:light-dark(#d9a400,#e7c04a);--s2:light-dark(#e0761c,#f0913f);--s3:light-dark(#c8461a,#ec6a3c);--s4:light-dark(#9b1c1c,#e05555);
+--s0:light-dark(#3f8a1f,#7cc451);--s1:light-dark(#f08a24,#f5a050);--s2:light-dark(#e0761c,#f0913f);--s3:light-dark(#c85f14,#ec7a3c);--s4:light-dark(#c62828,#e05555);--h1:light-dark(#e6b800,#f0cc3a);--h2:light-dark(#1f6fd1,#5a9cf0);
 --mark:light-dark(#ffe2c2,#5a3512)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
@@ -161,6 +161,19 @@ ul.clean li{margin:3px 0}
 .rung.top{border:2px solid var(--s3);background:color-mix(in srgb,var(--s3) 14%,var(--card))}
 @media(max-width:640px){.ladder{grid-template-columns:minmax(0,1fr)}}
 .nclt{margin-top:14px;padding:10px 14px;border-radius:10px;background:color-mix(in srgb,var(--s4) 10%,var(--card));border:1px solid var(--s4);font-size:14px}
+.dflag{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--or);color:var(--or);font-weight:700;font-size:13.5px;flex-wrap:wrap}
+.btn.sm{padding:5px 12px;min-height:32px;font-size:13px}
+.mail{margin-top:14px;border-color:var(--or)}.mrow{display:grid;grid-template-columns:70px 1fr;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}.mrow span{color:var(--muted)}
+.mbody{margin-top:10px;font-size:14px;line-height:1.55}.mbody ul{margin:6px 0 8px;padding-left:20px}
+.sband{display:grid;grid-template-columns:minmax(200px,260px) 1fr;gap:16px;margin-top:18px;border:2px solid var(--hc);border-radius:14px;padding:14px 16px;background:color-mix(in srgb,var(--hc) 7%,var(--card))}
+.sbig{display:flex;flex-direction:column;gap:2px}.sbig b{font-size:46px;line-height:1.05;color:var(--hc);font-weight:800}
+@media(max-width:700px){.sband{grid-template-columns:1fr}}
+.dcks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19em),1fr));gap:12px;margin-top:12px}
+.dck{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--card)}
+.dckh{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:6px}.okc{color:var(--gr);font-weight:700}
+.dck ul{list-style:none;margin:0;padding:0}.dck li{display:grid;grid-template-columns:18px 1fr auto;gap:6px;align-items:baseline;font-size:13.5px;padding:4px 0;border-top:1px solid var(--line)}
+.dck li i{font-style:normal;font-weight:800;color:var(--gr);text-align:center}.dck li em{font-style:normal;font-size:12px;color:var(--muted);white-space:nowrap}
+.dck li.due i{color:var(--muted)}.dck li.late i,.dck li.late em{color:var(--or);font-weight:700}
 .srcs{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:10px}
 .src{display:flex;flex-direction:column;gap:2px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--card)}
 .src.bad{border-color:var(--s2);background:color-mix(in srgb,var(--s2) 7%,var(--card))}
@@ -297,6 +310,17 @@ const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 const ease = t => 1 - (1 - clamp(t)) ** 2;
 const stageOf = d => d == null || d <= 0 ? 'Standard' : d <= 30 ? 'SMA-0' : d <= 60 ? 'SMA-1' : d <= 90 ? 'SMA-2' : 'NPA';
 const pill = st => `<span class="pill" style="background:${SCOL[st]}">${st}</span>`;
+/* Five-colour warning scale (CSB): green all OK, yellow watch list, blue close to stress, orange stressed (SMA), red NPA */
+const HL = [['Green','All OK','var(--s0)'],['Yellow','Watch list','var(--h1)'],['Blue','Close to stress','var(--h2)'],['Orange','Stressed, SMA-0 / SMA-1 / SMA-2','var(--s2)'],['Red','NPA','var(--s4)']];
+function health(c) {
+ const r = S.reps[c.id], n = r.signals.length, hi = r.signals.filter(x => x.sev === 'high').length;
+ const k = r.stage === 'NPA' ? 4 : r.stage !== 'Standard' ? 3 : hi || n >= 3 ? 2 : n ? 1 : 0;
+ const days = k >= 3 ? r.dpd : k === 2 ? Math.max(10, 45 - 6 * n) : k === 1 ? Math.max(45, 120 - 15 * n) : null;
+ return {k, col: HL[k][0], name: k === 3 ? `Stressed (${r.stage})` : HL[k][1], v: HL[k][2], days, inStress: k >= 3,
+  dtext: k >= 3 ? `In stress for ${days} days` : k ? `About ${days} days to stress` : 'No stress expected in 180 days'};
+}
+const hpill = c => { const h = health(c); return `<span class="pill" style="background:${h.v};${h.k === 1 ? 'color:#2a2300' : ''}">${h.col}: ${h.name}</span>`; };
+const hlegend = () => `<div class="legend" style="margin-top:8px">${HL.map(([c, n, v]) => `<span><i style="background:${v}"></i>${c}: ${n}</span>`).join('')}</div>`;
 
 /* ---------- Sample portfolio (fictitious) ---------- */
 const CASES = [
@@ -788,13 +812,14 @@ function portfolioView() {
   <div class="kpi"><div class="u">Warning signs found</div><div class="v">${rows.reduce((a, x) => a + x.r.signals.length, 0)}</div><div class="u">each with word-for-word evidence</div></div>
   ${inv ? `<div class="kpi hi"><div class="u">Investor view</div><div class="v">${rows.length} assets</div><div class="u">Equity is repaid after lenders; Delta's revival plans protect its value</div></div>` : `<div class="kpi hi"><div class="u">Value Delta's plans add</div><div class="v">₹${inr(gain)} Cr</div><div class="u">≈ USD ${usd(gain)} Mn, present value over the best exit route</div></div>`}
  </div>
- <div class="scroll"><table class="pf"><thead><tr><th>Asset and its agent</th><th class="num">${P === 'all' ? 'Exposure' : inv ? 'Investment' : 'Your share'}</th><th>Days past due on the RBI SMA scale</th><th>Stage</th><th class="num">Risk</th></tr></thead><tbody>
+ <div class="scroll"><table class="pf"><thead><tr><th>Asset and its agent</th><th class="num">${P === 'all' ? 'Exposure' : inv ? 'Investment' : 'Your share'}</th><th>Warning</th><th>Days past due on the RBI SMA scale</th><th>Stage</th><th class="num">Risk</th></tr></thead><tbody>
  ${rows.map(({c, r, amt, e}) => `<tr class="row" data-go="${c.id}" tabindex="0"><td><div class="nm">${esc(c.name)}</div><div class="small muted">${esc(c.type)} · ${esc(c.place)}${c.pilot !== 'Watchlist' ? ` · <span class="tag">${esc(c.pilot)}</span>` : ''}</div><div class="small" style="margin-top:3px"><span class="agt">${STAKE[c.id].agent}</span> ${esc(lendLine(c))}</div></td>
   <td class="num"><b>₹${inr(amt)} Cr</b><div class="small muted">USD ${usd(amt)} Mn</div></td>
+  <td>${hpill(c)}<div class="small muted" style="margin-top:4px;white-space:nowrap">${health(c).dtext}</div></td>
   <td class="tk">${track(r.dpd)}<div class="small muted" style="margin-top:3px">${r.dpd ?? 0} days</div></td>
   <td>${pill(r.stage)}${bank ? `<div class="small muted" style="margin-top:4px;white-space:nowrap">At ${LV[e.top].toLowerCase()}</div>` : ''}</td><td class="num"><b>${r.risk}</b><span class="small muted">/100</span></td></tr>`).join('')}
  </tbody></table></div>
- <div class="legend" style="margin-top:12px">${STAGES.map(s => `<span><i style="background:${SCOL[s]}"></i>${s} ${{'Standard':'0','SMA-0':'1–30','SMA-1':'31–60','SMA-2':'61–90','NPA':'over 90'}[s]} days</span>`).join('')}</div>`;
+ <div class="legend" style="margin-top:12px">${STAGES.map(s => `<span><i style="background:${SCOL[s]}"></i>${s} ${{'Standard':'0','SMA-0':'1–30','SMA-1':'31–60','SMA-2':'61–90','NPA':'over 90'}[s]} days</span>`).join('')}</div>${hlegend()}`;
 }
 
 /* ---------- Case ---------- */
@@ -802,7 +827,7 @@ function caseView() {
  const c = CASES.find(x => x.id === S.id), r = S.reps[c.id];
  return `${role() === 'promoter' ? '' : '<p class="small" style="margin:0 0 10px"><a href="#portfolio" style="color:var(--muted)">← Portfolio</a></p>'}
  <div class="casehead"><div><h1>${esc(c.name)}</h1>
- <div class="facts">${pill(r.stage)}<span class="tag">${esc(c.type)}</span><span class="tag">${esc(c.place)}</span><span class="tag">${esc(c.facility)}</span>${c.pilot !== 'Watchlist' ? `<span class="tag">${esc(c.pilot)}</span>` : ''}</div></div>
+ <div class="facts">${hpill(c)}${pill(r.stage)}<span class="tag">${esc(c.type)}</span><span class="tag">${esc(c.place)}</span><span class="tag">${esc(c.facility)}</span>${c.pilot !== 'Watchlist' ? `<span class="tag">${esc(c.pilot)}</span>` : ''}</div></div>
  ${(() => { const R = role(), a = R === 'lender' || R === 'investor' ? myAmt(c, S.as) : c.exposure, l = R === 'lender' ? 'Your share' : R === 'investor' ? 'Your investment' : R === 'promoter' ? 'Total bank debt' : 'Total exposure';
  return `<div style="text-align:right"><div class="small muted">${l}</div><div style="font-weight:800;font-size:22px;white-space:nowrap">₹${inr(a)} Cr</div><div class="small muted">≈ USD ${usd(a)} Mn</div></div>`; })()}</div>
  ${NCLT[c.id] && role() !== 'promoter' ? `<div class="nclt"><b>Before the NCLT:</b> ${esc(NCLT[c.id].no)}, ${esc(NCLT[c.id].sec)} by ${esc(NCLT[c.id].by)}. ${esc(NCLT[c.id].status)}. Next hearing ${esc(NCLT[c.id].next)}.</div>` : ''}
@@ -1035,26 +1060,68 @@ function feedSources(c) {
   {k:'ROC', g:'stat', n:'ROC filings (MCA21)', f:'Annual return, financials, charges, director and auditor changes', ev:'daily check', val: (c.docs.find(d => /ROC|MCA/.test(d.name)) ? split(c.docs.find(d => /ROC|MCA/.test(d.name)).text)[0] : 'Annual return and financials filed on time; no new charges'), bad: !!c.docs.find(d => /ROC|MCA/.test(d.name))},
   {k:'ITR', g:'stat', n:'Income tax (ITR, AIS, 26AS)', f:'Returns, assessments, demands and refunds', ev:'monthly', val: c.id === 'deccan' ? 'Demand of ₹3.8 Cr for AY 2024-25, under appeal' : 'Return for AY 2026-27 filed; no open demand', bad: c.id === 'deccan'},
   {k:'TDS', g:'stat', n:'TDS (TRACES)', f:'Quarterly 24Q and 26Q returns, deposits and defaults', ev:'quarterly', val: c.id === 'kaveri' ? 'TDS for Q2 FY27 deposited late; ₹0.3 Cr interest and fees due' : 'Q2 FY27 returns filed; deposits on time', bad: c.id === 'kaveri'},
-  {k:'IoT', g:'ops', n:'Meters and sensors', f: cold ? 'Power every 15 minutes; chamber temperature every minute' : 'Power every 15 minutes; machine run-hours', ev:'every 15 min', val: cold ? 'Power 260 MWh a month, down from 410' : `Power use matches ${c.kpi.u0}% utilisation`}];
+  {k:'IoT', g:'ops', n:'Meters and sensors', f: cold ? 'Power every 15 minutes; chamber temperature every minute' : 'Power every 15 minutes; machine run-hours', ev:'every 15 min', val: cold ? 'Power 260 MWh a month, down from 410' : `Power use matches ${c.kpi.u0}% utilisation`},
+  {k:'Legal', g:'misc', n:'Court and tribunal cases', f:'eCourts, NCLT and DRT cause lists; legal notices', ev:'daily', val: c.id === 'deccan' ? 'Operational creditor petition listed at NCLT Hyderabad on 11 Dec' : 'No new case against the company or its directors', bad: c.id === 'deccan'},
+  {k:'Bureau', g:'misc', n:'Credit bureau and ratings', f:'CIBIL and CRIF reports, rating agency actions', ev:'monthly', val: c.kpi.u0 < 60 ? 'Rating moved to "Issuer not cooperating"; 2 new enquiries from other lenders' : 'No change in rating; no new borrowing seen', bad: c.kpi.u0 < 60},
+  {k:'Ins', g:'misc', n:'Insurance and licences', f:'Stock and plant policies, claims, pollution and factory licences, FSSAI', ev:'on change', val: wh ? 'Stock policy renews 31 Dec; sum insured below the pledged value' : 'Policies in force; pollution consent valid to Mar 2028', bad: wh},
+  {k:'News', g:'misc', n:'News and public sources', f:'News, social media, labour and supplier complaints', ev:'hourly', val:'No adverse news in the last 24 hours'}];
+}
+/* Document checklist for each data bank (demo statuses) */
+const DOCLIST = [
+ ['bank','Bank files',['Sanction letter','Loan agreement','Hypothecation and mortgage deeds','Charge registered with CERSAI','Disbursement records','Account statements and conduct','Monthly stock statements','Stock audit reports','Valuation reports','Bank inspection reports','SMA and CRILC reporting','Insurance assigned to the bank']],
+ ['co','Company files',['Audited accounts (3 years)','Auditor report and CARO','Monthly MIS','Board minutes','Project report (DPR)','Cash flow projections','Shareholding pattern','Debtors and creditors ageing','Fixed asset register','Vendor and customer KYC','Key contracts and orders']],
+ ['stat','Statutory filings',['GSTR-1 (monthly)','GSTR-3B (monthly)','GSTR-9 annual return','E-way bills','ROC annual return (MGT-7)','ROC financials (AOC-4)','ROC charges (CHG-1)','Income tax return','Form 26AS and AIS','Tax audit report (3CD)','TDS returns (24Q, 26Q)','PF and ESI returns']],
+ ['ops','Company ERP and operations',['ERP sales, purchase and inventory','Payroll and attendance','Production or stock register','Weighbridge records','CCTV and stock video','Drone and site photos','Power meters and sensors']],
+ ['misc','Miscellaneous',['Court and tribunal cases (eCourts, NCLT, DRT)','Credit bureau reports (CIBIL, CRIF)','Credit rating reports','Insurance policies and claims','Licences and consents (pollution, factory, FSSAI)','Land records and encumbrance certificate','Lease and rent agreements','Utility bills (power, water)','News and public sources','Other documents (anything else received)']]];
+function docStatus(cid, doc) {
+ let h = 7; for (const ch of cid + doc) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+ const r = h % 20; return r < 15 ? 'ok' : r < 18 ? 'due' : 'late';
+}
+const MAILTO = {
+ bank: ['Branch credit manager, lead bank', ['Circle credit head, lead bank', 'CFO of the borrower', 'Delta asset agent']],
+ co: ['CFO of the borrower', ['Managing director (promoter)', 'Branch credit manager, lead bank', 'Delta asset agent']],
+ stat: ['Company secretary and tax head', ['CFO of the borrower', 'Statutory auditor', 'Branch credit manager, lead bank']],
+ ops: ['Plant and operations head', ['CFO of the borrower', 'Delta field expert', 'Delta asset agent']],
+ misc: ['Legal and compliance head', ['CFO of the borrower', 'Branch credit manager, lead bank', 'Delta asset agent']]};
+const missing = (c, g) => DOCLIST.find(x => x[0] === g)[2].map(d => [d, docStatus(c.id, d)]).filter(x => x[1] !== 'ok');
+function docChecklist(c) {
+ const lab = {ok:'Received, read', due:'Awaited', late:'Overdue'}, sent = S.sent || {};
+ const rows = DOCLIST.map(([g, h, docs]) => { const st = docs.map(d => [d, docStatus(c.id, d)]), n = st.filter(x => x[1] === 'ok').length, miss = docs.length - n, sk = c.id + ':' + g;
+  return `<div class="dck"><div class="dckh"><b>${h}</b><span class="small ${n === docs.length ? 'okc' : 'muted'}">${n} of ${docs.length} received</span></div><ul>${st.map(([d, k]) => `<li class="${k}"><i>${k === 'ok' ? '✓' : k === 'late' ? '!' : '○'}</i><span>${esc(d)}</span><em>${lab[k]}</em></li>`).join('')}</ul>${miss ? `<div class="dflag"><span>⚑ ${miss} missing, flagged</span>${sent[sk] ? `<span class="small okc" id="ds-${g}">Reminder sent ${hm(sent[sk])}</span>` : `<button class="btn ghost sm" data-mail="${g}" id="ds-${g}">Email reminder</button>`}</div>` : ''}</div>`; });
+ const all = DOCLIST.reduce((a, x) => a + x[2].length, 0), got = DOCLIST.reduce((a, [, , d]) => a + d.filter(x => docStatus(c.id, x) === 'ok').length, 0);
+ return `<h2 style="margin-top:34px">Document checklist</h2><p class="muted small" style="margin-top:-6px;max-width:72ch">Every document the agent expects in each data bank, and whether it has arrived. ${got} of ${all} are in; <b style="color:var(--or)">${all - got} missing documents are flagged</b>. For each data bank the agent emails the department head who owns the missing papers, with the others who need to know on copy, and chases until they arrive. Anything that does not fit a list is filed under Miscellaneous and read like the rest. Statuses and contacts are sample data for the demo.</p><div class="dcks">${rows.join('')}</div><div id="mailbox"></div>`;
+}
+function mailHTML(c, g) {
+ const [to, cc] = MAILTO[g], h = DOCLIST.find(x => x[0] === g)[1], m = missing(c, g), due = new Date(Date.now() + 7 * 864e5).toLocaleDateString('en-IN', {day:'numeric', month:'short', year:'numeric'});
+ return `<div class="panel mail"><div class="mrow"><span>To</span><b>${esc(to)}, ${esc(c.name)}</b></div><div class="mrow"><span>Cc</span>${cc.map(esc).join('; ')}</div><div class="mrow"><span>Subject</span><b>${esc(c.name)}: ${m.length} ${esc(h.toLowerCase())} missing, due ${due}</b></div>
+ <div class="mbody">Dear ${esc(to.split(',')[0].replace(' of the borrower', ''))},<br><br>Our monitoring of ${esc(c.name)} shows that the following ${esc(h.toLowerCase())} have not been received:<ul>${m.map(([d, k]) => `<li>${esc(d)}${k === 'late' ? ' <b style="color:var(--or)">(overdue)</b>' : ''}</li>`).join('')}</ul>Please share them by ${due}. They can be uploaded to the Delta data room or sent in reply to this email. If any item does not apply, please say so and we will close it.<br><br>Regards,<br>${esc(STAKE[c.id]?.agent || 'Delta asset agent')}, Delta AIx</div>
+ <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="btn" id="msend" data-g="${g}">Send (demo)</button><button class="btn ghost" id="mclose">Close</button></div><p class="small muted" style="margin:8px 0 0">Demo only: no email leaves this page. In production the agent sends it from the lender's mail system and logs every reply.</p></div>`;
 }
 const hm = d => d.toLocaleTimeString('en-IN', {hour:'2-digit', minute:'2-digit', hour12:false});
 function feedEvents(c) {
  const src = feedSources(c), now = new Date(), at = (h, m) => { const d = new Date(now); d.setHours(h, m, 0, 0); return d; };
- const ev = [[at(6, 0), src[0]], [at(7, 10), src[5]], [at(8, 0), src[7]], [at(8, 30), src[2]], [at(9, 0), src[4]], [at(9, 45), src[3]], [at(11, 0), src[6]], [at(11, 30), src[9]], [at(12, 15), src[1]], [at(13, 0), src[8]]].filter(([d]) => d <= now);
+ const ev = [[at(6, 0), src[0]], [at(7, 10), src[5]], [at(8, 0), src[7]], [at(8, 30), src[2]], [at(9, 0), src[4]], [at(9, 45), src[3]], [at(10, 30), src[11]], [at(11, 0), src[6]], [at(11, 30), src[9]], [at(12, 15), src[1]], [at(13, 0), src[8]]].filter(([d]) => d <= now);
  const q = new Date(now); q.setMinutes(Math.floor(q.getMinutes() / 15) * 15, 0, 0); ev.push([q, src[10]]);
  const h = new Date(now); h.setMinutes(0, 0, 0); ev.push([h, src[4]]);
  return ev.sort((a, b) => b[0] - a[0]).slice(0, 8);
 }
 const evRow = (d, x) => `<div class="fev ${x.bad ? 'bad' : ''}"><span class="t">${hm(d)}</span><span><b>${esc(x.n)}</b><span class="small" style="display:block">${esc(x.val)}</span></span></div>`;
+function stressBand(c) {
+ const h = health(c), r = S.reps[c.id], first = r.dpd ? r.dpd + 20 : null;
+ return `<div class="sband" style="--hc:${h.v}"><div class="sbig"><span class="small">${h.inStress ? 'Days in stress' : 'Days to stress'}</span><b>${h.days ?? '180+'}</b><span class="small">${h.inStress ? `days past due today; first warning sign about ${first} days ago` : h.k ? 'agent estimate from the live feed, if nothing changes' : 'no stress expected in the next 180 days'}</span></div>
+ <div class="sinfo"><div>${hpill(c)}</div><p class="small" style="margin:8px 0 6px">${h.k === 0 ? 'Every feed is in line with the plan. The agent keeps reading.' : h.k === 1 ? 'Early signs only. The agent watches these sources more often and tells the branch.' : h.k === 2 ? 'Close to stress. The agent alerts the lenders now so they can act before a payment is missed.' : h.k === 3 ? 'Stressed (SMA). The agent prepares the diagnosis and the solution package, and escalates as per the bank\'s norms.' : 'NPA. The agent supports the resolution: buyers, equity, debt or NCLT.'} ${r.signals.length} warning sign${r.signals.length === 1 ? '' : 's'} in the feed.</p>${hlegend()}</div></div>`;
+}
 function newView() {
  const u = S.upload, list = CASES.filter(c => inCase(c, S.as));
  if (!list.some(c => c.id === S.feedId)) S.feedId = list[0]?.id;
  const c = CASES.find(x => x.id === S.feedId), src = feedSources(c);
  return `<div class="casehead"><div><h1>Live data feed</h1><p class="muted" style="max-width:66ch;margin:8px 0 0">The asset is the core of the story, so its agent watches it 24 hours a day, 365 days a year. Video and images are read every day, data is pulled from the company's ERP, bank and GST, and every new PDF is read on arrival.</p></div>
  <label class="unitbar" style="margin:0"><span class="small"><b>Asset</b></span><select id="feedasset">${list.map(x => `<option value="${x.id}" ${x.id === c.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label></div>
- <div class="grid2 g21" style="margin-top:18px"><div><h2>${src.length} sources in four data banks feeding <span class="agt" style="font-size:15px;vertical-align:3px">${STAKE[c.id].agent}</span></h2>
- ${[['bank','Bank files','What the lenders hold'],['co','Company files','What the borrower keeps and publishes'],['stat','Statutory filings','GST, ROC, income tax and TDS, pulled from the government systems'],['ops','Company ERP and operations','What is happening at the asset right now']].map(([g, h3, sub]) => `<h3 style="margin:16px 0 2px">${h3}</h3><p class="small muted" style="margin:0 0 8px">${sub}</p><div class="srcs">${src.filter(x => x.g === g).map(x => `<div class="src ${x.bad ? 'bad' : ''}"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(x.n)}</b><span class="live">${esc(x.ev)}</span></div><span class="small muted">${esc(x.f)}</span><span class="small" style="margin-top:4px"><b>Today:</b> ${esc(x.val)}</span></div>`).join('')}</div>`).join('')}</div>
+ ${stressBand(c)}
+ <div class="grid2 g21" style="margin-top:18px"><div><h2>${src.length} sources in five data banks feeding <span class="agt" style="font-size:15px;vertical-align:3px">${STAKE[c.id].agent}</span></h2>
+ ${[['bank','Bank files','What the lenders hold'],['co','Company files','What the borrower keeps and publishes'],['stat','Statutory filings','GST, ROC, income tax and TDS, pulled from the government systems'],['ops','Company ERP and operations','What is happening at the asset right now'],['misc','Miscellaneous','Courts, credit bureaus, insurance, licences and the news']].map(([g, h3, sub]) => `<h3 style="margin:16px 0 2px">${h3}</h3><p class="small muted" style="margin:0 0 8px">${sub}</p><div class="srcs">${src.filter(x => x.g === g).map(x => `<div class="src ${x.bad ? 'bad' : ''}"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(x.n)}</b><span class="live">${esc(x.ev)}</span></div><span class="small muted">${esc(x.f)}</span><span class="small" style="margin-top:4px"><b>Today:</b> ${esc(x.val)}</span></div>`).join('')}</div>`).join('')}</div>
  <div class="panel"><h2 style="display:flex;align-items:center;gap:8px"><i class="pulse"></i>Agent activity today</h2><div id="fstream">${feedEvents(c).map(([d, x]) => evRow(d, x)).join('')}</div><p class="small muted">Times in your local time. Readings are sample data for the demo.</p></div></div>
+ ${docChecklist(c)}
  <h2 style="margin-top:34px">Add data by hand</h2><p class="muted small" style="margin-top:-6px;max-width:70ch">Drop PDFs, site photos, facility video, ERP exports (CSV) or text. PDFs are read in your browser and nothing leaves this page. In production the same files arrive automatically, and the Vision Agent counts stock and checks condition in images and video.</p>
  <div class="grid2" style="margin-top:12px"><div class="panel"><form id="nf">
   <div class="drop" id="drop">Drop PDF, image, video, CSV or text files here, or <label style="text-decoration:underline;cursor:pointer;color:var(--ink)">choose files<input type="file" id="file" multiple accept=".pdf,.txt,.json,.md,.csv,image/*,video/*,application/pdf,text/plain,text/csv,application/json" hidden></label></div>
@@ -1084,8 +1151,15 @@ async function pdfText(fl) {
 function afterNew() {
  const f = document.getElementById('nf'), err = document.getElementById('nerr');
  const fs = document.getElementById('feedasset'); fs.onchange = () => { S.feedId = fs.value; render(); };
+ const mb = document.getElementById('mailbox'), cur = () => CASES.find(x => x.id === S.feedId);
+ const wire = () => document.querySelectorAll('[data-mail]').forEach(b => b.onclick = () => { mb.innerHTML = mailHTML(cur(), b.dataset.mail); mb.scrollIntoView({behavior:'smooth', block:'nearest'});
+  document.getElementById('mclose').onclick = () => { mb.innerHTML = ''; };
+  document.getElementById('msend').onclick = e => { const g = e.target.dataset.g, t = new Date(); S.sent = S.sent || {}; S.sent[cur().id + ':' + g] = t; const [to, cc] = MAILTO[g];
+   mb.innerHTML = `<div class="panel mail"><b class="okc">Reminder sent at ${hm(t)}</b><p class="small" style="margin:6px 0 0">To ${esc(to)}, with ${cc.map(esc).join(', ')} on copy. The agent will chase again in 3 days if the documents have not arrived, and escalates as per the bank's norms after 7 days.</p></div>`;
+   const d = document.getElementById('ds-' + g); if (d) d.outerHTML = `<span class="small okc" id="ds-${g}">Reminder sent ${hm(t)}</span>`; }; });
+ wire();
  clearInterval(feedTimer);
- feedTimer = setInterval(() => { const box = document.getElementById('fstream'); if (!box) { clearInterval(feedTimer); return; } const c = CASES.find(x => x.id === S.feedId), src = feedSources(c), x = src[[10, 4, 0, 5][Math.floor(Math.random() * 4)]]; box.insertAdjacentHTML('afterbegin', evRow(new Date(), x)); while (box.children.length > 8) box.lastElementChild.remove(); }, 6000);
+ feedTimer = setInterval(() => { const box = document.getElementById('fstream'); if (!box) { clearInterval(feedTimer); return; } const c = CASES.find(x => x.id === S.feedId), src = feedSources(c), x = src[[10, 4, 0, 5, 14, 11][Math.floor(Math.random() * 6)]]; box.insertAdjacentHTML('afterbegin', evRow(new Date(), x)); while (box.children.length > 8) box.lastElementChild.remove(); }, 6000);
  document.getElementById('add').onclick = () => { S.upload = {...readForm(), rep: S.upload?.rep}; S.upload.docs.push({name:'', kind:'lender', text:''}); render(); };
  document.getElementById('ex').onclick = () => { const c = CASES.find(x => x.id === 'godavari'); S.upload = {asset: c.name, docs: c.docs.map(d => ({...d}))}; render(); };
  const load = async files => {
