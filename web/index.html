@@ -151,6 +151,15 @@ ul.clean li{margin:3px 0}
 .big5 .lf{border:0;font:inherit;text-align:left;cursor:pointer;padding-block:14px;font-size:14px}.big5 .lf b{font-size:16px}
 .big5{margin:22px 0 8px}
 @media(max-width:640px){.life{grid-template-columns:minmax(0,1fr)}.lf,.lf:first-child{clip-path:none;padding-left:12px;border-radius:6px}}
+.unitbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:18px 0 0;padding:10px 14px;border:1px solid var(--line);border-radius:12px}
+.unitbar select{width:auto;max-width:100%}
+.esc{margin-top:14px}
+.ladder{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.rung{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:10px;border:1px dashed var(--line);color:var(--muted)}
+.rung b{color:var(--ink)}
+.rung.on{border:1px solid var(--s2);background:color-mix(in srgb,var(--s2) 10%,var(--card))}
+.rung.top{border:2px solid var(--s3);background:color-mix(in srgb,var(--s3) 14%,var(--card))}
+@media(max-width:640px){.ladder{grid-template-columns:minmax(0,1fr)}}
 .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--muted);margin:4px 0 14px}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 .clock{position:sticky;top:calc(env(safe-area-inset-top,0px) + 62px);z-index:4;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px}
@@ -322,6 +331,37 @@ const myAmt = (c, p) => p === 'all' ? c.exposure : isInv(p) ? (STAKE[c.id].inves
 const agentName = c => `${c.name.split(' ')[0]} Asset Agent`;
 const lendLine = c => { const st = STAKE[c.id], ks = Object.keys(st.lenders); return ks.length === 1 ? `${PN(ks[0])} (sole lender)` : ks.map(k => `${PN(k)} ${st.lenders[k]}%`).join(' · ') + ` · lead ${PN(st.lead)}`; };
 
+/* ---------- Bank hierarchy and automatic escalation (thresholds are demo values; each bank sets its own) ---------- */
+const LV = ['Branch','Circle','Zonal office','Head office'];
+const geo = c => { const [city, state] = c.place.split(',').map(x => x.trim()); return {city, state, zone:'South Zone'}; };
+function escal(c, amt) {
+ const r = S.reps[c.id], st = STAGES.indexOf(r.stage), H = n => r.signals.some(x => x.s === n);
+ const hi = r.signals.filter(x => x.sev === 'high').length;
+ const red = ['Related-party advances','Statutory auditor resigned','Stock short on verification','Collections leaving the bank'].filter(H);
+ const steps = [{l:0, why:[`Account on the branch desk: ${r.stage}, ${r.signals.length} warning signs`]}];
+ const c1 = [st >= 2 && 'SMA-1 or worse', amt >= 10 && `exposure ₹${inr(amt)} Cr is ₹10 Cr or more`, hi >= 2 && `${hi} serious warning signs`].filter(Boolean);
+ const c2 = [st >= 3 && 'SMA-2 or worse', amt >= 25 && `exposure ₹${inr(amt)} Cr is ₹25 Cr or more`, red.length && 'red flag: ' + red.join(', ').toLowerCase()].filter(Boolean);
+ const c3 = [st >= 4 && 'NPA', amt >= 50 && `exposure ₹${inr(amt)} Cr is ₹50 Cr or more`, H('Related-party advances') && (H("Auditor's emphasis or going-concern doubt") || H('Statutory auditor resigned')) && 'possible diversion: red-flagged account review'].filter(Boolean);
+ if (c1.length) steps.push({l:1, why:c1});
+ if (c1.length && c2.length) steps.push({l:2, why:c2});
+ if (c1.length && c2.length && c3.length) steps.push({l:3, why:c3});
+ return {steps, top: steps[steps.length - 1].l, crilc: c.exposure >= 5 && st >= 1};
+}
+const unitLevel = u => u === 'ho' ? 3 : u.startsWith('zone:') ? 2 : u.startsWith('circle:') ? 1 : 0;
+const unitName = u => u === 'ho' ? 'Head office' : u.split(':')[1] + (u.startsWith('circle:') ? ' Circle' : u.startsWith('branch:') ? ' branch' : '');
+const inUnit = (c, u) => { const g = geo(c); return u === 'ho' || u === 'zone:' + g.zone || u === 'circle:' + g.state || u === 'branch:' + g.city; };
+function unitsFor(P) {
+ const cs = CASES.filter(c => inCase(c, P)).map(geo);
+ return ['ho', ...new Set(cs.map(g => 'zone:' + g.zone)), ...new Set(cs.map(g => 'circle:' + g.state)), ...new Set(cs.map(g => 'branch:' + g.city))];
+}
+function escTrail(c) {
+ const R = role(); if (R !== 'lender' && R !== 'delta') return '';
+ const e = escal(c, R === 'lender' ? myAmt(c, S.as) : c.exposure), g = geo(c);
+ const names = [`${g.city} branch`, `${g.state} Circle`, g.zone, 'Head office'];
+ return `<div class="esc"><div class="small muted" style="margin-bottom:6px">Escalation, automatic under the bank's reporting norms${e.crilc ? ' · <b style="color:var(--ink)">Reportable to CRILC</b> (aggregate exposure ₹5 Cr and above)' : ''}</div><div class="ladder">${LV.map((l, i) => { const st = e.steps.find(x => x.l === i);
+  return `<div class="rung ${st ? (i === e.top ? 'top' : 'on') : ''}"><b>${l}</b><span class="small">${esc(names[i])}</span><span class="small muted">${st ? esc(st.why.join('; ')) : 'Not escalated'}</span></div>`; }).join('')}</div></div>`;
+}
+
 /* ---------- Loan lifecycle: sanction to repayment ---------- */
 const LIFE = {
  sunrise:{sanc:'Mar 2021', disb:'Apr to Sep 2021', ops:'Oct 2021 to Jun 2026', stress:'Aug 2026', mat:'Mar 2031'},
@@ -460,7 +500,7 @@ function sim(c, rep, key, w) {
 }
 
 /* ---------- State and routing ---------- */
-const S = {view:'portfolio', id:null, step:0, choice:{}, week:{}, reps:{}, scanned:{}, upload:null, levers:{}, as:null};
+const S = {view:'portfolio', id:null, step:0, choice:{}, week:{}, reps:{}, scanned:{}, upload:null, levers:{}, as:null, unit:'ho'};
 try { const v = localStorage.getItem('deltaAs'); if (PARTIES.some(p => p.id === v)) S.as = v; } catch (e) {}
 CASES.forEach(c => { S.reps[c.id] = diagnose(c.name, c.docs); S.choice[c.id] = best(c).key; S.week[c.id] = 12; });
 function best(c) {
@@ -489,8 +529,9 @@ function render() {
  app.innerHTML = S.view === 'login' ? loginView() : S.view === 'case' ? caseView() : S.view === 'new' ? newView() : S.view === 'how' ? howView() : S.view === 'lifecycle' ? lifeView() : portfolioView();
  if (S.view === 'case') afterCase();
  if (S.view === 'new') afterNew();
+ const us = document.getElementById('unit'); if (us) us.onchange = () => { S.unit = us.value; render(); };
  if (S.view === 'lifecycle') app.querySelectorAll('[data-ph]').forEach(b => b.onclick = () => document.getElementById('ph' + b.dataset.ph).scrollIntoView({behavior:'smooth'}));
- if (S.view === 'login') app.querySelectorAll('[data-as]').forEach(b => b.onclick = () => { S.as = b.dataset.as; try { localStorage.setItem('deltaAs', S.as); } catch (e) {} S.id = null; location.hash = 'portfolio'; route(); });
+ if (S.view === 'login') app.querySelectorAll('[data-as]').forEach(b => b.onclick = () => { S.as = b.dataset.as; S.unit = 'ho'; try { localStorage.setItem('deltaAs', S.as); } catch (e) {} S.id = null; location.hash = 'portfolio'; route(); });
 }
 function loginView() {
  const grp = [['Delta', ['all']], ['Banks and NBFCs', ['alpha','gamma','beta']], ['Equity investors', ['orion']], ['Promoters', ['p-kaveri','p-godavari']]];
@@ -509,7 +550,10 @@ function track(d) {
 }
 function portfolioView() {
  const P = S.as, inv = isInv(P), word = inv ? 'Investment' : 'Exposure';
- const rows = CASES.filter(c => inCase(c, P)).map(c => ({c, r: S.reps[c.id], b: best(c), amt: myAmt(c, P)})).sort((a, b) => b.r.risk - a.r.risk);
+ const bank = role() === 'lender', U = bank ? (unitsFor(P).includes(S.unit) ? S.unit : 'ho') : 'ho', ul = unitLevel(U);
+ const mine = CASES.filter(c => inCase(c, P) && inUnit(c, U));
+ const rows = mine.filter(c => !bank || ul === 0 || escal(c, myAmt(c, P)).top >= ul).map(c => ({c, r: S.reps[c.id], b: best(c), amt: myAmt(c, P), e: escal(c, myAmt(c, P))})).sort((a, b) => b.r.risk - a.r.risk);
+ const below = mine.length - rows.length;
  const tot = rows.reduce((a, x) => a + x.amt, 0);
  const late = rows.filter(x => (x.r.dpd ?? 0) > 60);
  const lateExp = late.reduce((a, x) => a + x.amt, 0);
@@ -519,7 +563,9 @@ function portfolioView() {
  }, 0);
  return `<div class="casehead"><div><h1>${P === 'all' ? '' : esc(PN(P)) + ': '}${late.length} of ${rows.length} ${rows.length === 1 ? 'asset is' : 'assets are'} past 60 days overdue</h1>
  <p class="muted" style="margin:8px 0 0">${P === 'all' ? 'Every asset Delta handles, across all lenders and investors.' : `Only the assets where ${esc(PN(P))} is ${inv ? 'an investor' : 'a lender'}, with ${inv ? 'its investment' : 'its share of the exposure'}.`} Each asset has its own Delta agent. Read on 31 October 2026; click an asset to open its case.</p></div>
- <a class="btn ghost" href="#new">Analyse your own file</a></div>
+ ${sees().edit ? '<a class="btn ghost" href="#new">Analyse your own file</a>' : ''}</div>
+ ${bank ? `<div class="unitbar"><label class="small" for="unit"><b>Your desk</b></label><select id="unit">${unitsFor(P).map(u => `<option value="${u}" ${u === U ? 'selected' : ''}>${u === 'ho' ? 'Head office' : LV[unitLevel(u)] + ': ' + esc(unitName(u))}</option>`).join('')}</select>
+  <span class="small muted">${ul === 0 ? 'A branch sees every account it handles.' : `Shows accounts escalated to ${LV[ul].toLowerCase()} level or higher.${below ? ` ${below} more ${below === 1 ? 'is' : 'are'} being handled at a lower level.` : ''}`}</span></div>` : ''}
  <div class="kpis">
   <div class="kpi"><div class="u">${word} on watch</div><div class="v">₹${inr(tot)} Cr</div><div class="u">≈ USD ${usd(tot)} Mn</div></div>
   <div class="kpi"><div class="u">At SMA-2 or NPA</div><div class="v">₹${inr(lateExp)} Cr</div><div class="u">≈ USD ${usd(lateExp)} Mn · ${late.length} accounts</div></div>
@@ -527,10 +573,10 @@ function portfolioView() {
   ${inv ? `<div class="kpi hi"><div class="u">Investor view</div><div class="v">${rows.length} assets</div><div class="u">Equity is repaid after lenders; Delta's revival plans protect its value</div></div>` : `<div class="kpi hi"><div class="u">Value Delta's plans add</div><div class="v">₹${inr(gain)} Cr</div><div class="u">≈ USD ${usd(gain)} Mn, present value over the best exit route</div></div>`}
  </div>
  <div class="scroll"><table class="pf"><thead><tr><th>Asset and its agent</th><th class="num">${P === 'all' ? 'Exposure' : inv ? 'Investment' : 'Your share'}</th><th>Days past due on the RBI SMA scale</th><th>Stage</th><th class="num">Risk</th></tr></thead><tbody>
- ${rows.map(({c, r, amt}) => `<tr class="row" data-go="${c.id}" tabindex="0"><td><div class="nm">${esc(c.name)}</div><div class="small muted">${esc(c.type)} · ${esc(c.place)}${c.pilot !== 'Watchlist' ? ` · <span class="tag">${esc(c.pilot)}</span>` : ''}</div><div class="small" style="margin-top:3px"><span class="agt">${STAKE[c.id].agent}</span> ${esc(lendLine(c))}</div></td>
+ ${rows.map(({c, r, amt, e}) => `<tr class="row" data-go="${c.id}" tabindex="0"><td><div class="nm">${esc(c.name)}</div><div class="small muted">${esc(c.type)} · ${esc(c.place)}${c.pilot !== 'Watchlist' ? ` · <span class="tag">${esc(c.pilot)}</span>` : ''}</div><div class="small" style="margin-top:3px"><span class="agt">${STAKE[c.id].agent}</span> ${esc(lendLine(c))}</div></td>
   <td class="num"><b>₹${inr(amt)} Cr</b><div class="small muted">USD ${usd(amt)} Mn</div></td>
   <td class="tk">${track(r.dpd)}<div class="small muted" style="margin-top:3px">${r.dpd ?? 0} days</div></td>
-  <td>${pill(r.stage)}</td><td class="num"><b>${r.risk}</b><span class="small muted">/100</span></td></tr>`).join('')}
+  <td>${pill(r.stage)}${bank ? `<div class="small muted" style="margin-top:4px;white-space:nowrap">At ${LV[e.top].toLowerCase()}</div>` : ''}</td><td class="num"><b>${r.risk}</b><span class="small muted">/100</span></td></tr>`).join('')}
  </tbody></table></div>
  <div class="legend" style="margin-top:12px">${STAGES.map(s => `<span><i style="background:${SCOL[s]}"></i>${s} ${{'Standard':'0','SMA-0':'1–30','SMA-1':'31–60','SMA-2':'61–90','NPA':'over 90'}[s]} days</span>`).join('')}</div>`;
 }
@@ -544,6 +590,7 @@ function caseView() {
  ${(() => { const R = role(), a = R === 'lender' || R === 'investor' ? myAmt(c, S.as) : c.exposure, l = R === 'lender' ? 'Your share' : R === 'investor' ? 'Your investment' : R === 'promoter' ? 'Total bank debt' : 'Total exposure';
  return `<div style="text-align:right"><div class="small muted">${l}</div><div style="font-weight:800;font-size:22px;white-space:nowrap">₹${inr(a)} Cr</div><div class="small muted">≈ USD ${usd(a)} Mn</div></div>`; })()}</div>
  ${lifeStrip(c)}
+ ${escTrail(c)}
  ${partiesHTML(c)}
  <div class="steps" role="tablist">${STEPS.map((s, i) => `<button class="step ${i === S.step ? 'on' : i < S.step ? 'done' : ''}" data-step="${i}" role="tab" aria-selected="${i === S.step}" ${sees().steps.includes(i) ? '' : 'disabled title="Not shared with your role"'}><span class="dot">${sees().steps.includes(i) ? i + 1 : '–'}</span><span class="lb">${s}</span></button>`).join('')}</div>
  ${sees().edit ? '' : `<p class="small ro">Read-only view for ${esc(PN(S.as))}. ${role() === 'promoter' ? 'Bank notes, recovery pricing, risk score and other parties\' terms are not shown.' : 'Lender documents and lenders\' internal notes are not shown.'}</p>`}
