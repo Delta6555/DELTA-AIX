@@ -117,6 +117,15 @@ ul.clean li{margin:3px 0}
 .dsc{position:relative;height:10px;background:var(--soft);border-radius:5px;margin:10px 0 12px}
 .dsc i{position:absolute;top:50%;width:16px;height:16px;border-radius:50%;transform:translate(-50%,-50%);border:2px solid var(--card)}
 .dsc s{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
+.agt{display:inline-block;font-weight:800;font-size:12px;color:var(--or);border:1px solid var(--or);border-radius:6px;padding:0 6px;margin-right:6px;white-space:nowrap}
+.parties{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:12px;margin-top:16px}
+.agentcard{display:flex;flex-direction:column;gap:4px;align-items:flex-start;background:var(--orsoft);border-radius:12px;padding:12px 14px}
+.ptlist{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:8px;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.pt{display:flex;flex-direction:column;font-size:14px;padding:6px 10px;border-radius:8px;background:var(--soft)}
+.pt.me{box-shadow:inset 0 0 0 2px var(--or)}
+.asw{display:flex;align-items:center;gap:6px}
+.asw select{width:auto;padding:7px 10px;font-size:15px}
+@media(max-width:640px){.parties{grid-template-columns:minmax(0,1fr)}.asw{width:100%}.asw select{flex:1}}
 .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--muted);margin:4px 0 14px}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 .clock{position:sticky;top:calc(env(safe-area-inset-top,0px) + 62px);z-index:4;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px}
@@ -170,6 +179,7 @@ footer{border-top:1px solid var(--line);padding-block:20px;font-size:14px;color:
 <header class="top"><div class="wrap">
  <a class="brand" href="#portfolio"><img src="delta_logo.png" alt="Delta"><b>Delta AIx</b><span>Stressed Asset Desk</span></a>
  <nav><a href="#portfolio" id="nav-pf">Portfolio</a><a href="#new" id="nav-new">Analyse a file</a><a href="#how" id="nav-how">How it works</a></nav>
+ <label class="asw small"><span class="muted">Viewing as</span> <select id="as" aria-label="Viewing as">${''}</select></label>
 </div></header>
 <div class="demo"><div class="wrap"><b>Demo.</b> Every company, person and figure here is made up for illustration. No real borrower data. Not a credit decision.</div></div>
 <main class="wrap" id="app"><p class="muted">Loading the desk…</p></main>
@@ -256,6 +266,27 @@ const OPT = {
  ibc:{name:'Insolvency under IBC', revival:false, who:'Creditor files at NCLT; a resolution professional runs the company. Long timelines and deep haircuts are common.',
   ms:[[0,'Section 7 application filed at NCLT','Bank'],[12,'Application admitted; moratorium starts','NCLT'],[16,'Committee of creditors formed','Bank'],[26,'Resolution plans invited (process continues)','RP']]}
 };
+/* ---------- Stakeholders and asset agents (fictitious) ---------- */
+const PARTIES = [
+ {id:'all', name:'Delta (all assets)', kind:'Delta'},
+ {id:'alpha', name:'Alpha Bank', kind:'Private bank'},
+ {id:'gamma', name:'Gamma Bank', kind:'Private bank'},
+ {id:'beta', name:'Beta Finance', kind:'NBFC'},
+ {id:'orion', name:'Orion Equity Fund', kind:'Equity investor'}];
+const PN = id => PARTIES.find(p => p.id === id).name;
+const STAKE = {
+ sunrise:{agent:'SUN-01', lead:'alpha', lenders:{alpha:100}, investors:{orion:6}},
+ kaveri:{agent:'KAV-02', lead:'alpha', lenders:{alpha:60, gamma:40}, investors:{orion:8}},
+ godavari:{agent:'GOD-03', lead:'beta', lenders:{beta:100}, investors:{}},
+ nilgiri:{agent:'NIL-04', lead:'beta', lenders:{beta:100}, investors:{}},
+ coastal:{agent:'COA-05', lead:'gamma', lenders:{gamma:70, alpha:30}, investors:{}},
+ deccan:{agent:'DEC-06', lead:'gamma', lenders:{gamma:50, alpha:30, beta:20}, investors:{orion:10}}};
+const inCase = (c, p) => p === 'all' || p in STAKE[c.id].lenders || p in STAKE[c.id].investors;
+const isInv = p => PARTIES.find(x => x.id === p).kind === 'Equity investor';
+const myAmt = (c, p) => p === 'all' ? c.exposure : isInv(p) ? (STAKE[c.id].investors[p] ?? 0) : c.exposure * (STAKE[c.id].lenders[p] ?? 0) / 100;
+const agentName = c => `${c.name.split(' ')[0]} Asset Agent`;
+const lendLine = c => { const st = STAKE[c.id], ks = Object.keys(st.lenders); return ks.length === 1 ? `${PN(ks[0])} (sole lender)` : ks.map(k => `${PN(k)} ${st.lenders[k]}%`).join(' · ') + ` · lead ${PN(st.lead)}`; };
+
 /* ---------- Resolution levers (combined into a package for a revival route) ---------- */
 const DSCR0 = {sunrise:.82, kaveri:.61, godavari:.68, nilgiri:.9, coastal:.72, deccan:.45};
 const has = (r, ...names) => r.signals.some(x => names.includes(x.s));
@@ -350,7 +381,7 @@ function sim(c, rep, key, w) {
 }
 
 /* ---------- State and routing ---------- */
-const S = {view:'portfolio', id:null, step:0, choice:{}, week:{}, reps:{}, scanned:{}, upload:null, levers:{}};
+const S = {view:'portfolio', id:null, step:0, choice:{}, week:{}, reps:{}, scanned:{}, upload:null, levers:{}, as:'all'};
 CASES.forEach(c => { S.reps[c.id] = diagnose(c.name, c.docs); S.choice[c.id] = best(c).key; S.week[c.id] = 12; });
 function best(c) {
  return c.options.map(([key, pct, m]) => ({key, pct, m, rec: c.exposure * pct / 100, pv: pv(pct, m, c.exposure)})).sort((a, b) => b.pv - a.pv)[0];
@@ -380,26 +411,27 @@ function track(d) {
  return `<div class="track">${bands.map(([a, b, s]) => `<i style="width:${(b - a) / MAXD * 100}%;background:${SCOL[s]}"></i>`).join('')}<b style="left:${x}%;background:${SCOL[stageOf(d)]}"></b></div>`;
 }
 function portfolioView() {
- const rows = CASES.map(c => ({c, r: S.reps[c.id], b: best(c)})).sort((a, b) => b.r.risk - a.r.risk);
- const tot = CASES.reduce((a, c) => a + c.exposure, 0);
+ const P = S.as, inv = isInv(P), word = inv ? 'Investment' : 'Exposure';
+ const rows = CASES.filter(c => inCase(c, P)).map(c => ({c, r: S.reps[c.id], b: best(c), amt: myAmt(c, P)})).sort((a, b) => b.r.risk - a.r.risk);
+ const tot = rows.reduce((a, x) => a + x.amt, 0);
  const late = rows.filter(x => (x.r.dpd ?? 0) > 60);
- const lateExp = late.reduce((a, x) => a + x.c.exposure, 0);
+ const lateExp = late.reduce((a, x) => a + x.amt, 0);
  const gain = rows.reduce((a, x) => {
   const exits = x.c.options.filter(o => !OPT[o[0]].revival).map(o => pv(o[1], o[2], x.c.exposure));
-  return a + Math.max(0, x.b.pv - Math.max(...exits));
+  return a + Math.max(0, x.b.pv - Math.max(...exits)) * (inv ? 0 : x.amt / x.c.exposure);
  }, 0);
- return `<div class="casehead"><div><h1>${late.length} of ${CASES.length} accounts are past 60 days overdue</h1>
- <p class="muted" style="margin:8px 0 0">Sample lender portfolio, read by the Delta Diagnosis Agent on 31 October 2026. Click an account to open its case.</p></div>
+ return `<div class="casehead"><div><h1>${P === 'all' ? '' : esc(PN(P)) + ': '}${late.length} of ${rows.length} ${rows.length === 1 ? 'asset is' : 'assets are'} past 60 days overdue</h1>
+ <p class="muted" style="margin:8px 0 0">${P === 'all' ? 'Every asset Delta handles, across all lenders and investors.' : `Only the assets where ${esc(PN(P))} is ${inv ? 'an investor' : 'a lender'}, with ${inv ? 'its investment' : 'its share of the exposure'}.`} Each asset has its own Delta agent. Read on 31 October 2026; click an asset to open its case.</p></div>
  <a class="btn ghost" href="#new">Analyse your own file</a></div>
  <div class="kpis">
-  <div class="kpi"><div class="u">Exposure on watch</div><div class="v">₹${inr(tot)} Cr</div><div class="u">≈ USD ${usd(tot)} Mn</div></div>
+  <div class="kpi"><div class="u">${word} on watch</div><div class="v">₹${inr(tot)} Cr</div><div class="u">≈ USD ${usd(tot)} Mn</div></div>
   <div class="kpi"><div class="u">At SMA-2 or NPA</div><div class="v">₹${inr(lateExp)} Cr</div><div class="u">≈ USD ${usd(lateExp)} Mn · ${late.length} accounts</div></div>
   <div class="kpi"><div class="u">Warning signs found</div><div class="v">${rows.reduce((a, x) => a + x.r.signals.length, 0)}</div><div class="u">each with word-for-word evidence</div></div>
-  <div class="kpi hi"><div class="u">Value Delta's plans add</div><div class="v">₹${inr(gain)} Cr</div><div class="u">≈ USD ${usd(gain)} Mn, present value over the best exit route</div></div>
+  ${inv ? `<div class="kpi hi"><div class="u">Investor view</div><div class="v">${rows.length} assets</div><div class="u">Equity is repaid after lenders; Delta's revival plans protect its value</div></div>` : `<div class="kpi hi"><div class="u">Value Delta's plans add</div><div class="v">₹${inr(gain)} Cr</div><div class="u">≈ USD ${usd(gain)} Mn, present value over the best exit route</div></div>`}
  </div>
- <div class="scroll"><table class="pf"><thead><tr><th>Account</th><th class="num">Exposure</th><th>Days past due on the RBI SMA scale</th><th>Stage</th><th class="num">Risk</th></tr></thead><tbody>
- ${rows.map(({c, r}) => `<tr class="row" data-go="${c.id}" tabindex="0"><td><div class="nm">${esc(c.name)}</div><div class="small muted">${esc(c.type)} · ${esc(c.place)}${c.pilot !== 'Watchlist' ? ` · <span class="tag">${esc(c.pilot)}</span>` : ''}</div></td>
-  <td class="num"><b>₹${inr(c.exposure)} Cr</b><div class="small muted">USD ${usd(c.exposure)} Mn</div></td>
+ <div class="scroll"><table class="pf"><thead><tr><th>Asset and its agent</th><th class="num">${P === 'all' ? 'Exposure' : inv ? 'Investment' : 'Your share'}</th><th>Days past due on the RBI SMA scale</th><th>Stage</th><th class="num">Risk</th></tr></thead><tbody>
+ ${rows.map(({c, r, amt}) => `<tr class="row" data-go="${c.id}" tabindex="0"><td><div class="nm">${esc(c.name)}</div><div class="small muted">${esc(c.type)} · ${esc(c.place)}${c.pilot !== 'Watchlist' ? ` · <span class="tag">${esc(c.pilot)}</span>` : ''}</div><div class="small" style="margin-top:3px"><span class="agt">${STAKE[c.id].agent}</span> ${esc(lendLine(c))}</div></td>
+  <td class="num"><b>₹${inr(amt)} Cr</b><div class="small muted">USD ${usd(amt)} Mn</div></td>
   <td class="tk">${track(r.dpd)}<div class="small muted" style="margin-top:3px">${r.dpd ?? 0} days</div></td>
   <td>${pill(r.stage)}</td><td class="num"><b>${r.risk}</b><span class="small muted">/100</span></td></tr>`).join('')}
  </tbody></table></div>
@@ -412,7 +444,8 @@ function caseView() {
  return `<p class="small" style="margin:0 0 10px"><a href="#portfolio" style="color:var(--muted)">← Portfolio</a></p>
  <div class="casehead"><div><h1>${esc(c.name)}</h1>
  <div class="facts">${pill(r.stage)}<span class="tag">${esc(c.type)}</span><span class="tag">${esc(c.place)}</span><span class="tag">${esc(c.facility)}</span>${c.pilot !== 'Watchlist' ? `<span class="tag">${esc(c.pilot)}</span>` : ''}</div></div>
- <div style="text-align:right"><div class="small muted">Exposure</div><div style="font-weight:800;font-size:22px;white-space:nowrap">₹${inr(c.exposure)} Cr</div><div class="small muted">≈ USD ${usd(c.exposure)} Mn</div></div></div>
+ <div style="text-align:right"><div class="small muted">Total exposure</div><div style="font-weight:800;font-size:22px;white-space:nowrap">₹${inr(c.exposure)} Cr</div><div class="small muted">≈ USD ${usd(c.exposure)} Mn</div></div></div>
+ ${partiesHTML(c)}
  <div class="steps" role="tablist">${STEPS.map((s, i) => `<button class="step ${i === S.step ? 'on' : i < S.step ? 'done' : ''}" data-step="${i}" role="tab" aria-selected="${i === S.step}"><span class="dot">${i + 1}</span><span class="lb">${s}</span></button>`).join('')}</div>
  <div id="stage">${[diagView, solView, planView, implView, followView, resultView][S.step](c, r)}</div>
  <div style="display:flex;justify-content:space-between;gap:10px;margin-top:26px;flex-wrap:wrap">
@@ -421,6 +454,14 @@ function caseView() {
  </div>`;
 }
 
+function partiesHTML(c) {
+ const st = STAKE[c.id], P = S.as;
+ const L = Object.entries(st.lenders).map(([k, v]) => `<div class="pt ${k === P ? 'me' : ''}"><div><b>${esc(PN(k))}</b>${k === st.lead ? ' <span class="tag">lead</span>' : ''}</div><span>${v}% · ₹${inr(c.exposure * v / 100)} Cr ≈ USD ${usd(c.exposure * v / 100)} Mn</span></div>`).join('');
+ const I = Object.entries(st.investors).map(([k, v]) => `<div class="pt ${k === P ? 'me' : ''}"><div><b>${esc(PN(k))}</b> <span class="tag">equity</span></div><span>₹${inr(v)} Cr ≈ USD ${usd(v)} Mn</span></div>`).join('');
+ return `<div class="parties"><div class="agentcard"><span class="agt" style="font-size:14px">${st.agent}</span><b>${esc(agentName(c))}</b><span class="small muted">Dedicated to this asset. Runs its Diagnosis, Monitoring, Finance and Resolution sub-agents and reports to every party below.</span></div>
+ <div class="ptlist"><div class="small muted" style="grid-column:1/-1">Lenders${I ? ' and investors' : ''}</div>${L}${I}
+ <div class="small muted" style="grid-column:1/-1">${Object.keys(st.lenders).length > 1 ? `Consortium: ${esc(PN(st.lead))} shares the common file; each bank's own documents stay in its own vault. ` : ''}${P === 'all' ? 'Delta sees the whole asset.' : inCase(c, P) ? `Viewing as ${esc(PN(P))}: you see the common file and your own documents.` : `${esc(PN(P))} has no stake here.`}</div></div></div>`;
+}
 function docsHTML(docs, r) {
  const hit = {};
  r.signals.forEach(s => s.ev.forEach(e => { (hit[e.di + ':' + e.si] ||= []).push(s.n); }));
@@ -668,6 +709,9 @@ function howView() {
 
 app.addEventListener('click', e => { const t = e.target.closest('[data-go]'); if (t) location.hash = t.dataset.go; });
 app.addEventListener('keydown', e => { const t = e.target.closest('[data-go]'); if (t && e.key === 'Enter') location.hash = t.dataset.go; });
+const asSel = document.getElementById('as');
+asSel.innerHTML = PARTIES.map(p => `<option value="${p.id}">${esc(p.name)}${p.id === 'all' ? '' : ' (' + esc(p.kind) + ')'}</option>`).join('');
+asSel.onchange = () => { S.as = asSel.value; render(); };
 addEventListener('hashchange', route);
 route();
 }
