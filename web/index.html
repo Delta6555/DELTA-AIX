@@ -171,6 +171,12 @@ ul.clean li{margin:3px 0}
 .apdocs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 14px}.apwrap{grid-column:1/-1}.apwrap h3{margin-top:0}.apgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px;margin-bottom:6px}.apg{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card)}.apg.t{grid-column:1/-1;border-color:color-mix(in srgb,var(--or) 40%,var(--line))}.apgh{display:block;font-size:13px;margin-bottom:6px}.apg .apdocs{margin:0}
 .apdocs span{display:inline-block;line-height:1.35;padding:5px 10px;border-radius:999px;background:var(--grsoft);font-size:12.5px;color:var(--ink)}.apdocs b{font-size:13.5px;color:var(--gr)}.apdocs span.t{background:var(--orsoft)}.apdocs span.t b{color:var(--or)}
 .cband{display:flex;flex-direction:column;gap:6px;margin:26px 0 0;padding:16px 18px;border-radius:14px;background:var(--gr);color:#fff}.cband b{font-size:20px}.cband span{max-width:80ch;opacity:.95}.cband .btn{align-self:flex-start;background:#fff;color:var(--gr);border-color:#fff;margin-top:6px}
+.srci{display:grid!important;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:start}
+.ic.gr{background:var(--card)}.ic.gr svg{stroke:var(--gr)}
+.ic.xs{width:30px;height:30px;border-radius:9px;margin:0}.ic.xs svg{width:18px;height:18px}
+.sn.snic{position:relative;background:none!important;flex:0 0 48px;height:48px;border-radius:0}.sn.snic .ic{margin:0;width:48px;height:48px}.sn.snic .ic svg{width:26px;height:26px}.sn.snic em{position:absolute;right:-6px;bottom:-6px;width:22px;height:22px;border-radius:50%;background:var(--or);color:#fff;font:800 12px/22px Manrope,system-ui,sans-serif;text-align:center;font-style:normal}
+.rflow{display:flex;align-items:stretch;gap:8px;margin:20px 0 0;flex-wrap:wrap}.rstep{flex:1 1 180px;display:flex;flex-direction:column;gap:4px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card)}.rstep .ic{margin-bottom:4px}.rarr{flex:0 0 18px;align-self:center;height:2px;background:var(--or);position:relative}.rarr::after{content:'';position:absolute;right:-1px;top:-4px;border:5px solid transparent;border-left-color:var(--or)}
+@media(max-width:700px){.rarr{display:none}}
 .npap{margin-top:16px;border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
 .npay{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
 .npay>div{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--s4) var(--r),var(--card));border:2px solid transparent}
@@ -595,7 +601,7 @@ function lifeView() {
  const li = a => `<ul class="clean small">${a.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
  return `<h1>From project appraisal to the last repayment</h1><p class="muted" style="max-width:68ch">Delta Si.x is not only for loans in trouble. An agent joins each loan at project appraisal and stays with the asset until it is repaid, so stress is caught early and most accounts never need a rescue. The stressed-asset desk in this app is phase 5.</p>
  <div class="life big5">${PHASES.map((p, i) => `<button class="lf ${i === 4 ? 'now' : 'done'}" data-ph="${i}"><b>${i + 1}. ${p.h}</b><span>${p.ag}</span></button>`).join('')}</div>
- <div class="stg">${PHASES.map((p, i) => `<section class="stage-row" id="ph${i}"><div class="sh"><span class="sn">${i + 1}</span><div><h2 style="margin:0">${p.h}</h2><div class="small muted">${esc(p.ag)}</div></div></div>
+ <div class="stg">${PHASES.map((p, i) => `<section class="stage-row" id="ph${i}"><div class="sh"><span class="sn snic">${icon(['audit','sanction','rupee','factory','alert','check'][i], 'ic sm')}<em>${i + 1}</em></span><div><h2 style="margin:0">${p.h}</h2><div class="small muted">${esc(p.ag)}</div></div></div>
   <div class="cols">${p.docs ? `<div class="apwrap"><h3>Documents appraised</h3><div class="apgrid">${p.docs.map(([g, ds]) => `<div class="apg"><b class="apgh">${esc(g)}</b><div class="apdocs">${ds.map(([k, n]) => `<span><b>${esc(k)}</b> ${esc(n)}</span>`).join('')}</div></div>`).join('')}<div class="apg t"><b class="apgh">What is tested</b><div class="apdocs">${p.tests.map(([k, n]) => `<span class="t"><b>${esc(k)}</b> ${esc(n)}</span>`).join('')}</div></div></div></div>` : ''}<div><h3>What the agent does</h3>${li(p.does)}</div><div><h3>What the lender receives</h3>${li(p.gets)}</div>
   <div class="resbox"><h3>Results you can measure</h3>${li(p.res)}${p.link ? '<p class="small" style="margin:4px 0 0"><a href="#how">See the six stages in detail</a></p>' : ''}</div></div></section>`).join('')}</div>
  <p class="small muted">The same asset agent, data connections and evidence trail carry through every phase, so what was promised at sanction is checked against what happens on the ground.</p>`;
@@ -788,7 +794,28 @@ const IC = {
  investor:'<path d="M3 20h18"/><rect x="5" y="12" width="3" height="6"/><rect x="10.5" y="8" width="3" height="10"/><rect x="16" y="4" width="3" height="14"/>',
  promoter:'<circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/>',
  gov:'<path d="M4 20h16"/><path d="M6 20V10h12v10"/><path d="M12 4l8 6H4z"/>',
- people:'<circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M2 20a6 6 0 0 1 12 0M10 20a6 6 0 0 1 12 0"/>'};
+ people:'<circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M2 20a6 6 0 0 1 12 0M10 20a6 6 0 0 1 12 0"/>',
+ audit:'<path d="M6 3h9l4 4v6"/><path d="M15 3v4h4"/><path d="M6 3v18h6"/><circle cx="16.5" cy="17" r="3"/><path d="M19 19.5l2.5 2.5"/>',
+ market:'<path d="M3 20h18"/><path d="M4 16l4-5 3 3 4-6 5 5"/><circle cx="20" cy="13" r="1"/>',
+ law:'<path d="M12 3v17M7 21h10M4 7h16"/><path d="M4 7l-2.5 6h5zM20 7l-2.5 6h5z"/>',
+ doc:'<path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5"/><path d="M9 13h7M9 17h7"/>',
+ chip:'<rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>',
+ cloud:'<path d="M7 18a4.5 4.5 0 0 1-.5-9A6 6 0 0 1 18 9.5a4 4 0 0 1-.5 8.5z"/>',
+ lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+ rupee:'<path d="M7 4h10M7 8h10M7 4c6 0 6 8 0 8h-1l8 8"/>',
+ hand:'<path d="M2 12l4-4 4 2 3-2 4 1 5 3"/><path d="M6 8l-2 9 4 2 4-3 3 2 4-3"/>',
+ factory:'<path d="M3 21V11l5 3V11l5 3V5h4v16z"/><path d="M3 21h18"/><path d="M7 18h2M12 18h2"/>',
+ truck:'<path d="M2 6h12v10H2zM14 10h4l3 3v3h-7"/><circle cx="6" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ check:'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>',
+ alert:'<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/>',
+ gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',
+ plan:'<rect x="4" y="4" width="16" height="17" rx="2"/><path d="M8 2v4M16 2v4M4 10h16M8 14h3M8 17h6"/>',
+ loop:'<path d="M20 12a8 8 0 0 1-14 5.3M4 12a8 8 0 0 1 14-5.3"/><path d="M18 3v4h-4M6 21v-4h4"/>',
+ sanction:'<path d="M6 3h9l4 4v14H6z"/><path d="M9 14l2 2 4-4"/>',
+ data:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
+ video:'<rect x="2" y="6" width="14" height="12" rx="2"/><path d="M16 10l6-3v10l-6-3"/>',
+ globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/>'};
 const icon = (k, cls = 'ic') => `<span class="${cls}"><svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg></span>`;
 function homeView() {
  const wo = 1808000, rc = 310997;
@@ -1177,7 +1204,7 @@ function newView() {
  ${stressBand(c)}
  ${npaPanel(c)}
  <div class="grid2 g21" style="margin-top:18px"><div><h2>${src.length} sources in five data banks feeding <span class="agt" style="font-size:15px;vertical-align:3px">${STAKE[c.id].agent}</span></h2>
- ${[['bank','Bank files','What the lenders hold'],['co','Company files','What the borrower keeps and publishes'],['stat','Statutory filings','GST, ROC, income tax and TDS, pulled from the government systems'],['ops','Company ERP and operations','What is happening at the asset right now'],['misc','Miscellaneous','Courts, credit bureaus, insurance, licences and the news']].map(([g, h3, sub]) => `<h3 style="margin:16px 0 2px">${h3}</h3><p class="small muted" style="margin:0 0 8px">${sub}</p><div class="srcs">${src.filter(x => x.g === g).map(x => `<div class="src ${x.bad ? 'bad' : ''}"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(x.n)}</b><span class="live">${esc(x.ev)}</span></div><span class="small muted">${esc(x.f)}</span><span class="small" style="margin-top:4px"><b>Today:</b> ${esc(x.val)}</span></div>`).join('')}</div>`).join('')}</div>
+ ${[['bank','Bank files','What the lenders hold'],['co','Company files','What the borrower keeps and publishes'],['stat','Statutory filings','GST, ROC, income tax and TDS, pulled from the government systems'],['ops','Company ERP and operations','What is happening at the asset right now'],['misc','Miscellaneous','Courts, credit bureaus, insurance, licences and the news']].map(([g, h3, sub]) => `<h3 style="margin:16px 0 2px;display:flex;align-items:center;gap:10px">${icon({bank:'bank', co:'doc', stat:'gov', ops:'factory', misc:'law'}[g], 'ic xs')}${h3}</h3><p class="small muted" style="margin:0 0 8px">${sub}</p><div class="srcs">${src.filter(x => x.g === g).map(x => `<div class="src ${x.bad ? 'bad' : ''}"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(x.n)}</b><span class="live">${esc(x.ev)}</span></div><span class="small muted">${esc(x.f)}</span><span class="small" style="margin-top:4px"><b>Today:</b> ${esc(x.val)}</span></div>`).join('')}</div>`).join('')}</div>
  <div class="panel"><h2 style="display:flex;align-items:center;gap:8px"><i class="pulse"></i>Agent activity today</h2><div id="fstream">${feedEvents(c).map(([d, x]) => evRow(d, x)).join('')}</div><p class="small muted">Times in your local time. Readings are sample data for the demo.</p></div></div>
  ${docChecklist(c)}
  <h2 style="margin-top:34px">Add your inputs</h2><p class="muted small" style="margin-top:-6px;max-width:70ch">Every party can feed the agent: ${esc(PN(S.as))} adds files here and they are tagged with its name. Drop PDFs, site photos, facility video, ERP exports (CSV) or text. PDFs are read in your browser and nothing leaves this page. In production the same files arrive automatically, and the Vision Agent counts stock and checks condition in images and video.</p>
@@ -1251,27 +1278,27 @@ function afterNew() {
 /* ---------- How it works ---------- */
 /* ---------- RBI & CAG: regulators, rules and the latest on SI / AI (status as of 4 Dec 2026) ---------- */
 const REGS = [
- ['Reserve Bank of India (RBI)','https://rbi.org.in','Regulates banks, NBFCs, payment and settlement systems, monetary policy and foreign exchange (FEMA), under the RBI Act, 1934 and the Banking Regulation Act, 1949.'],
- ['Comptroller and Auditor General of India (CAG)','https://cag.gov.in','Audits the accounts of the Union and the States and of government companies, including public sector financial institutions and government schemes. Moving to data-led and remote audit.'],
- ['Securities and Exchange Board of India (SEBI)','https://www.sebi.gov.in','Governs capital and securities markets, stock exchanges, market intermediaries and investor protection.'],
- ['Department of Financial Services (DFS), Ministry of Finance','https://financialservices.gov.in','Administers banking, insurance and pension laws, oversees public sector banks and financial institutions, and runs financial inclusion schemes.'],
- ['Insurance Regulatory and Development Authority of India (IRDAI)','https://irdai.gov.in','Regulates and licenses insurers, intermediaries and insurance business.'],
- ['Pension Fund Regulatory and Development Authority (PFRDA)','https://pfrda.org.in','Oversees pension schemes such as the National Pension System (NPS) and Atal Pension Yojana.'],
- ['International Financial Services Centres Authority (IFSCA)','https://www.ifsca.gov.in','Regulates financial products, services and institutions in India\'s International Financial Services Centres (GIFT City).'],
- ['Insolvency and Bankruptcy Board of India (IBBI)','https://ibbi.gov.in','Regulates insolvency professionals and processes under the IBC; cases are heard by the NCLT.'],
- ['Ministry of Electronics and IT (MeitY) and CERT-In','https://www.meity.gov.in','Sets India\'s AI governance approach and data protection rules; CERT-In sets cyber security incident reporting rules.']];
+ ['Reserve Bank of India (RBI)','https://rbi.org.in','Regulates banks, NBFCs, payment and settlement systems, monetary policy and foreign exchange (FEMA), under the RBI Act, 1934 and the Banking Regulation Act, 1949.','bank'],
+ ['Comptroller and Auditor General of India (CAG)','https://cag.gov.in','Audits the accounts of the Union and the States and of government companies, including public sector financial institutions and government schemes. Moving to data-led and remote audit.','audit'],
+ ['Securities and Exchange Board of India (SEBI)','https://www.sebi.gov.in','Governs capital and securities markets, stock exchanges, market intermediaries and investor protection.','market'],
+ ['Department of Financial Services (DFS), Ministry of Finance','https://financialservices.gov.in','Administers banking, insurance and pension laws, oversees public sector banks and financial institutions, and runs financial inclusion schemes.','gov'],
+ ['Insurance Regulatory and Development Authority of India (IRDAI)','https://irdai.gov.in','Regulates and licenses insurers, intermediaries and insurance business.','shield'],
+ ['Pension Fund Regulatory and Development Authority (PFRDA)','https://pfrda.org.in','Oversees pension schemes such as the National Pension System (NPS) and Atal Pension Yojana.','people'],
+ ['International Financial Services Centres Authority (IFSCA)','https://www.ifsca.gov.in','Regulates financial products, services and institutions in India\'s International Financial Services Centres (GIFT City).','globe'],
+ ['Insolvency and Bankruptcy Board of India (IBBI)','https://ibbi.gov.in','Regulates insolvency professionals and processes under the IBC; cases are heard by the NCLT.','law'],
+ ['Ministry of Electronics and IT (MeitY) and CERT-In','https://www.meity.gov.in','Sets India\'s AI governance approach and data protection rules; CERT-In sets cyber security incident reporting rules.','chip']];
 const RULES = [
- ['RBI Act, 1934 and Banking Regulation Act, 1949','The base laws for RBI and for every bank.'],
- ['Prudential Framework for Resolution of Stressed Assets (RBI, 7 June 2019)','Lenders must review a default within 30 days and agree a resolution plan; SMA-0, SMA-1 and SMA-2 classes and CRILC reporting.'],
- ['Asset classification, provisioning and income recognition (IRACP)','NPA after 90 days past due; provisioning by age of NPA. RBI\'s new directions issued in 2026 move banks to expected credit loss (ECL) provisioning from 1 April 2027.'],
- ['SARFAESI Act, 2002','Lets secured lenders enforce security without going to court, and sell loans to asset reconstruction companies (ARCs).'],
- ['Insolvency and Bankruptcy Code, 2016','Time-bound resolution or liquidation of companies through the NCLT.'],
- ['Fraud risk management directions (RBI, 2024)','Early warning signals, red-flagging of accounts and a fair hearing before an account is classified as fraud.'],
- ['IT and outsourcing directions (RBI, 2023)','Rules for IT governance and for outsourcing IT services, including cloud and third-party models.'],
- ['Know Your Customer master direction (RBI)','Customer due diligence and periodic KYC updates.'],
- ['Digital lending directions (RBI)','Rules for loans sourced or serviced through digital channels and lending service providers.'],
- ['Digital Personal Data Protection Act, 2023 and Rules, 2025','Consent, purpose limits and safeguards for personal data.'],
- ['CERT-In directions, 2022','Report cyber security incidents within 6 hours and keep logs.']];
+ ['RBI Act, 1934 and Banking Regulation Act, 1949','The base laws for RBI and for every bank.','chip','law'],
+ ['Prudential Framework for Resolution of Stressed Assets (RBI, 7 June 2019)','Lenders must review a default within 30 days and agree a resolution plan; SMA-0, SMA-1 and SMA-2 classes and CRILC reporting.','alert'],
+ ['Asset classification, provisioning and income recognition (IRACP)','NPA after 90 days past due; provisioning by age of NPA. RBI\'s new directions issued in 2026 move banks to expected credit loss (ECL) provisioning from 1 April 2027.','rupee'],
+ ['SARFAESI Act, 2002','Lets secured lenders enforce security without going to court, and sell loans to asset reconstruction companies (ARCs).','unlock'],
+ ['Insolvency and Bankruptcy Code, 2016','Time-bound resolution or liquidation of companies through the NCLT.','law'],
+ ['Fraud risk management directions (RBI, 2024)','Early warning signals, red-flagging of accounts and a fair hearing before an account is classified as fraud.','alert'],
+ ['IT and outsourcing directions (RBI, 2023)','Rules for IT governance and for outsourcing IT services, including cloud and third-party models.','cloud'],
+ ['Know Your Customer master direction (RBI)','Customer due diligence and periodic KYC updates.','promoter'],
+ ['Digital lending directions (RBI)','Rules for loans sourced or serviced through digital channels and lending service providers.','chip'],
+ ['Digital Personal Data Protection Act, 2023 and Rules, 2025','Consent, purpose limits and safeguards for personal data.','lock'],
+ ['CERT-In directions, 2022','Report cyber security incidents within 6 hours and keep logs.','shield']];
 const SIREG = [
  ['RBI FREE-AI report','13 Aug 2025','Final committee report','Framework for the Responsible and Ethical Enablement of AI: 7 sutras (trust, people first, innovation over restraint, fairness, accountability, understandable by design, safety and resilience) and 26 recommendations. RBI encourages banks to use AI, with board-approved AI policies, human oversight and audit trails.'],
  ['RBI draft guidance on model risk management','24 Jun 2026','Draft','Covers all models, including AI and third-party models: validation, explainability, controls on wrong answers (hallucination), red-teaming, human oversight and a kill switch.'],
@@ -1280,19 +1307,20 @@ const SIREG = [
  ['SEBI guidelines on AI and ML','Jun 2025 draft; Nov 2026 announced','Draft, final due','Responsible use of AI by market participants: disclosure, accountability and a human in the loop. SEBI said in Nov 2026 it will soon issue detailed guidelines.'],
  ['CAG data-led and remote audit','Sep 2025 onwards','In use','CAG is moving to remote, data-led audit using analytics and AI across the bodies it audits.']];
 const FIT = [
- ['Every finding backed by evidence','Each warning sign is quoted word for word from its source document: FREE-AI\'s accountability and understandable-by-design sutras, and the audit trail CAG and statutory auditors ask for.'],
- ['Human sign-off at every stage','Credit officers, committees and lenders approve each step; the agent advises. This is the human oversight RBI, MeitY and SEBI ask for.'],
- ['RBI SMA and NPA language built in','Stages, CRILC-style reporting, NPA ageing and provisioning follow RBI\'s stressed assets framework and IRACP norms.'],
- ['Model risk ready','Agents are trained and tested on sealed exams, versioned and approved before use, in line with RBI\'s draft model risk guidance.'],
- ['Data protection and security','Built for RBI\'s IT outsourcing directions, the DPDP Act and CERT-In rules; deployable in Delta Cloud, a dedicated cloud or on premises.']];
+ ['Every finding backed by evidence','Each warning sign is quoted word for word from its source document: FREE-AI\'s accountability and understandable-by-design sutras, and the audit trail CAG and statutory auditors ask for.','doc'],
+ ['Human sign-off at every stage','Credit officers, committees and lenders approve each step; the agent advises. This is the human oversight RBI, MeitY and SEBI ask for.','check'],
+ ['RBI SMA and NPA language built in','Stages, CRILC-style reporting, NPA ageing and provisioning follow RBI\'s stressed assets framework and IRACP norms.','alert'],
+ ['Model risk ready','Agents are trained and tested on sealed exams, versioned and approved before use, in line with RBI\'s draft model risk guidance.','gear'],
+ ['Data protection and security','Built for RBI\'s IT outsourcing directions, the DPDP Act and CERT-In rules; deployable in Delta Cloud, a dedicated cloud or on premises.','lock']];
 function rulesView() {
- const card = ([n, u, d]) => `<div class="src"><b><a href="${u}" target="_blank" rel="noopener" style="color:inherit">${esc(n)}</a></b><span class="small muted">${esc(d)}</span></div>`;
+ const card = ([n, u, d, k]) => `<div class="src srci">${icon(k, 'ic sm')}<div><b><a href="${u}" target="_blank" rel="noopener" style="color:inherit">${esc(n)}</a></b><span class="small muted" style="display:block">${esc(d)}</span></div></div>`;
  return `<h1>RBI &amp; CAG: rules for banks and FIs, and the latest on SI</h1><p class="muted" style="max-width:70ch">Who regulates and audits banks and financial institutions in India, the rules Delta Si.x is built around, and what regulators now say about using super intelligence (SI) and AI in banking. Status as of 4 December 2026; always check the regulator's own website before relying on it.</p>
+ <div class="rflow">${[['bank','Regulators set the rules','RBI, SEBI, IRDAI, DFS'],['doc','Banks and FIs comply','Reports, provisions, KYC'],['chip','Delta Si.x agents do the work','Track, file, evidence'],['audit','Auditors check','CAG and statutory audit']].map(([k, a, b], i) => `${i ? '<i class="rarr"></i>' : ''}<div class="rstep">${icon(k, 'ic sm')}<b>${a}</b><span class="small muted">${b}</span></div>`).join('')}</div>
  <div class="cband"><b>Delta handles all regulatory compliance and conformity.</b><span>Every RBI, SEBI, CAG, MCA, GST, income tax and DPDP requirement that touches an asset is tracked by its agent: returns and reports filed on time, SMA and NPA reporting, provisioning, KYC, covenants and the full audit trail, each backed by evidence.</span></div>
  <h2 style="margin-top:26px">Regulators, auditors and ministries</h2><div class="srcs" style="margin-top:10px">${REGS.map(card).join('')}</div>
- <h2 style="margin-top:30px">Latest on SI / AI in banking and finance</h2><div class="scroll"><table class="pf"><thead><tr><th>Guidance</th><th>Date</th><th>Status</th><th>What it says</th></tr></thead><tbody>${SIREG.map(([n, d, st, w]) => `<tr><td><b>${esc(n)}</b></td><td class="small" style="white-space:nowrap">${esc(d)}</td><td><span class="tag">${esc(st)}</span></td><td class="small">${esc(w)}</td></tr>`).join('')}</tbody></table></div>
- <h2 style="margin-top:30px">Key laws and directions for banks and FIs</h2><div class="srcs" style="margin-top:10px">${RULES.map(([n, d]) => `<div class="src"><b>${esc(n)}</b><span class="small muted">${esc(d)}</span></div>`).join('')}</div>
- <h2 style="margin-top:30px">How Delta Si.x meets them</h2><div class="srcs" style="margin-top:10px">${FIT.map(([n, d]) => `<div class="src" style="background:var(--grsoft);border-color:transparent"><b>${esc(n)}</b><span class="small">${esc(d)}</span></div>`).join('')}</div>
+ <h2 style="margin-top:30px">Latest on SI / AI in banking and finance</h2><div class="scroll"><table class="pf"><thead><tr><th>Guidance</th><th>Date</th><th>Status</th><th>What it says</th></tr></thead><tbody>${SIREG.map(([n, d, st, w]) => `<tr><td><div style="display:flex;gap:10px;align-items:center">${icon(/SEBI/.test(n) ? 'market' : /CAG/.test(n) ? 'audit' : /MeitY/.test(n) ? 'gov' : 'chip', 'ic sm')}<b>${esc(n)}</b></div></td><td class="small" style="white-space:nowrap">${esc(d)}</td><td><span class="tag">${esc(st)}</span></td><td class="small">${esc(w)}</td></tr>`).join('')}</tbody></table></div>
+ <h2 style="margin-top:30px">Key laws and directions for banks and FIs</h2><div class="srcs" style="margin-top:10px">${RULES.map(([n, d, k]) => `<div class="src srci">${icon(k, 'ic sm')}<div><b>${esc(n)}</b><span class="small muted" style="display:block">${esc(d)}</span></div></div>`).join('')}</div>
+ <h2 style="margin-top:30px">How Delta Si.x meets them</h2><div class="srcs" style="margin-top:10px">${FIT.map(([n, d, k]) => `<div class="src srci" style="background:var(--grsoft);border-color:transparent">${icon(k, 'ic sm gr')}<div><b>${esc(n)}</b><span class="small" style="display:block">${esc(d)}</span></div></div>`).join('')}</div>
  <p class="small muted" style="margin-top:18px">Summaries are Delta's plain-language reading, not legal advice. Delta Si.x is not endorsed by RBI, CAG or any regulator.</p>`;
 }
 function howView() {
@@ -1330,7 +1358,7 @@ function howView() {
    ex:`Kaveri Agro: about ${money(kb.pv - kpv)} more in present value than the best exit route.`}];
  const li = a => `<ul class="clean small">${a.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
  return `<p class="small" style="margin:0 0 8px"><a href="#lifecycle" style="color:var(--muted)">Loan lifecycle → phase 5: stress and resolution</a></p><h1>Six stages from first warning to result</h1><p class="muted" style="max-width:66ch">Delta Si.x puts a dedicated SI agent and its sub-agents on each stressed asset. For every stage below: what happens, what each client receives, and the results they can measure. Examples come from the sample Kaveri Agro case.</p>
- <div class="stg">${st.map((x, i) => `<section class="stage-row"><div class="sh"><span class="sn">${i + 1}</span><div><h2 style="margin:0">${x.h}</h2><div class="small" style="margin-top:2px"><b class="okc">● Real time</b><span class="muted" style="display:block">${x.t.replace(/^Real time: (.)/, (m, c) => c.toUpperCase())}</span></div></div></div>
+ <div class="stg">${st.map((x, i) => `<section class="stage-row"><div class="sh"><span class="sn snic">${icon(['diagnose','advise','plan','gear','watch','rupee'][i], 'ic sm')}<em>${i + 1}</em></span><div><h2 style="margin:0">${x.h}</h2><div class="small" style="margin-top:2px"><b class="okc">● Real time</b><span class="muted" style="display:block">${x.t.replace(/^Real time: (.)/, (m, c) => c.toUpperCase())}</span></div></div></div>
   <div class="cols"><div><h3>What happens</h3>${li(x.does)}<p class="small muted" style="margin:0">Agents: ${esc(x.who)}. Sign-off: ${esc(x.ok)}.</p></div>
   <div><h3>What you receive</h3>${li(x.gets)}</div>
   <div class="resbox"><h3>Results you can measure</h3>${li(x.res)}<p class="small ex">${x.ex}</p></div></div></section>`).join('')}</div>
