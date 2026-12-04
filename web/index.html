@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Delta AIx Stressed Asset Desk</title>
+<title>Delta Aix Stressed Asset Desk</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="Delta AIx demo: AI agents that diagnose, resolve and track stressed loan assets. All data is fictitious.">
+<meta name="description" content="Delta Aix demo: AI agents that diagnose, resolve and track stressed loan assets. All data is fictitious.">
 <link rel="icon" href="delta_logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -299,14 +299,14 @@ footer{border-top:1px solid var(--line);padding-block:20px;font-size:14px;color:
 </head>
 <body>
 <header class="top"><div class="wrap">
- <a class="brand" href="#home"><img src="delta_logo.png" alt="Delta"><b>Delta AIx</b><span>Stressed Asset Desk</span></a>
+ <a class="brand" href="#home"><img src="delta_logo.png" alt="Delta"><b>Delta Aix</b><span>Stressed Asset Desk</span></a>
  <nav><a href="#home" id="nav-home">Home</a><a href="#portfolio" id="nav-pf">Portfolio</a><a href="#new" id="nav-new">Live data feed</a><a href="#lifecycle" id="nav-life">Loan lifecycle</a><a href="#how" id="nav-how">How it works</a></nav>
  <span class="asw small" id="who"></span>
 </div></header>
 <div class="demo"><div class="wrap"><b>Demo.</b> Every company, person and figure here is made up for illustration. No real borrower data. Not a credit decision.</div></div>
 <main class="wrap" id="app"><p class="muted">Loading the desk…</p></main>
 <button class="fbbtn" id="fbopen" type="button">Give your inputs</button>
-<dialog id="fb" class="fbd"><form method="dialog" id="fbform"><h2 style="margin:0 0 4px">Your inputs on the Delta AIx app</h2><p class="small muted" style="margin:0 0 12px">Tell us what works, what is missing and what you would change. Your note opens in your email app, addressed to Delta, ready to send.</p>
+<dialog id="fb" class="fbd"><form method="dialog" id="fbform"><h2 style="margin:0 0 4px">Your inputs on the Delta Aix app</h2><p class="small muted" style="margin:0 0 12px">Tell us what works, what is missing and what you would change. Your note opens in your email app, addressed to Delta, ready to send.</p>
 <label class="f" for="fbn">Your name</label><input type="text" id="fbn" autocomplete="name">
 <label class="f" for="fbo">Organisation and role</label><input type="text" id="fbo" placeholder="e.g. Credit head, a private bank">
 <label class="f" for="fbs">Which screen</label><select id="fbs"><option>Home page</option><option>Portfolio</option><option>A case (diagnosis, solutions, tracking)</option><option>Live data feed</option><option>Document checklist and reminders</option><option>Loan lifecycle</option><option>Investor room</option><option>Regulator or NCLT screen</option><option>The app as a whole</option></select>
@@ -314,7 +314,7 @@ footer{border-top:1px solid var(--line);padding-block:20px;font-size:14px;color:
 <p id="fberr" class="small" style="color:var(--s4);margin:6px 0 0"></p>
 <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn" id="fbsend">Send to Delta</button><button type="button" class="btn ghost" id="fbcopy">Copy text</button><button type="button" class="btn ghost" id="fbclose">Close</button></div>
 <p class="small muted" style="margin:10px 0 0">Goes to Delta Tri P Ltd at csb@agropolis.in. Nothing is stored on this page.</p></form></dialog>
-<footer><div class="wrap">Delta AIx is the agentic AI platform of Delta Tri P Ltd. Money is shown in ₹ crore with USD million at ₹92.7968 per USD (RBI reference rate, 23 Nov 2026). Recovery and present-value figures are illustrative estimates; fee terms are shared only after an NDA.</div></footer>
+<footer><div class="wrap">Delta Aix is the agentic AI platform of Delta Tri P Ltd. Money is shown in ₹ crore with USD million at ₹92.7968 per USD (RBI reference rate, 23 Nov 2026). Recovery and present-value figures are illustrative estimates; fee terms are shared only after an NDA.</div></footer>
 <script>
 {
 const RATE = 92.7968, DISC = 0.12;
@@ -592,7 +592,7 @@ function lifeStrip(c) {
 }
 function lifeView() {
  const li = a => `<ul class="clean small">${a.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
- return `<h1>From project appraisal to the last repayment</h1><p class="muted" style="max-width:68ch">Delta AIx is not only for loans in trouble. An agent joins each loan at project appraisal and stays with the asset until it is repaid, so stress is caught early and most accounts never need a rescue. The stressed-asset desk in this app is phase 5.</p>
+ return `<h1>From project appraisal to the last repayment</h1><p class="muted" style="max-width:68ch">Delta Aix is not only for loans in trouble. An agent joins each loan at project appraisal and stays with the asset until it is repaid, so stress is caught early and most accounts never need a rescue. The stressed-asset desk in this app is phase 5.</p>
  <div class="life big5">${PHASES.map((p, i) => `<button class="lf ${i === 4 ? 'now' : 'done'}" data-ph="${i}"><b>${i + 1}. ${p.h}</b><span>${p.ag}</span></button>`).join('')}</div>
  <div class="stg">${PHASES.map((p, i) => `<section class="stage-row" id="ph${i}"><div class="sh"><span class="sn">${i + 1}</span><div><h2 style="margin:0">${p.h}</h2><div class="small muted">${esc(p.ag)}</div></div></div>
   <div class="cols">${p.docs ? `<div class="apwrap"><h3>Documents appraised</h3><div class="apgrid">${p.docs.map(([g, ds]) => `<div class="apg"><b class="apgh">${esc(g)}</b><div class="apdocs">${ds.map(([k, n]) => `<span><b>${esc(k)}</b> ${esc(n)}</span>`).join('')}</div></div>`).join('')}<div class="apg t"><b class="apgh">What is tested</b><div class="apdocs">${p.tests.map(([k, n]) => `<span class="t"><b>${esc(k)}</b> ${esc(n)}</span>`).join('')}</div></div></div></div>` : ''}<div><h3>What the agent does</h3>${li(p.does)}</div><div><h3>What the lender receives</h3>${li(p.gets)}</div>
@@ -797,7 +797,7 @@ function homeView() {
   ['Unlock', 'Where new money or a new owner is needed, its agent taps into investor networks to shortlist buyers for the assets, equity investors and debt investors, and issues each one a live investor dashboard under NDA. Deals close by direct negotiation, or through the NCLT where needed.']];
  const eco = [['The nation and the taxpayer','Every rupee kept moving is a rupee the taxpayer does not have to put back into banks. Capital is freed for new loans, factories keep producing, and the economy grows.'],['Banks and NBFCs','Fewer accounts slip to NPA, faster recovery, lower provisions, and every branch to head office sees the same facts.'],['Equity investors and FIs','Value is protected early, before equity is wiped out.'],['Promoters','A clear plan and a fair hearing before control is lost.'],['Regulators and government','Accurate reporting, and tax and PF dues paid instead of written off.'],['Workers, suppliers and farmers','The asset keeps running, so jobs, orders and procurement continue.']];
  const certs = [['Information security','ISO/IEC 27001 management system; SOC 2 Type II report'],['Security audit','Annual audit and penetration test by a CERT-In empanelled auditor'],['Banking rules','RBI Master Direction on IT outsourcing (2023); bank vendor risk reviews'],['Personal data','Digital Personal Data Protection Act 2023: consent, purpose limits, deletion'],['Confidentiality','NDA with every stakeholder; each party sees only what its role needs'],['Site safety','Camera and sensor installs to plant safety rules; no drone flights without permission']];
- return `<section class="hero"><div><div class="tags2"><div class="ontag"><b></b>Delta algorithms at your service 24/7</div><div class="ontag ev"><i>✓</i>100% evidence backed</div></div><h1 style="font-size:clamp(34px,5vw,56px)">Delta AIx watches every financed asset in real time, until the last rupee is repaid.</h1>
+ return `<section class="hero"><div><div class="tags2"><div class="ontag"><b></b>Delta algorithms at your service 24/7</div><div class="ontag ev"><i>✓</i>100% evidence backed</div></div><h1 style="font-size:clamp(34px,5vw,56px)">Delta Aix watches every financed asset in real time, until the last rupee is repaid.</h1>
  <p style="font-size:18px;max-width:58ch">From project appraisal to repayment, an AI agent babysits each asset for its lenders and investors. When stress shows, it diagnoses, monitors and advises, and when money or a new owner is needed, it finds them.</p>
  <div style="display:flex;gap:10px;flex-wrap:wrap">${S.as ? '<a class="btn" href="#portfolio">Open your portfolio</a>' : '<a class="btn" href="#signin">Sign in</a>'}<a class="btn ghost" href="#lifecycle">See the loan lifecycle</a></div></div>
  <div class="heroart">${HERO_SVG}<svg class="lifeline" viewBox="0 0 640 150" role="img" aria-label="Loan lifecycle: Project appraisal, Sanction, Disbursed, Operations, Repaid. Stress and resolution is a bypass that can start after disbursement or during operations, only if stress appears, and rejoins at Repaid."><path d="M66 30H590" class="lf-m"/><path d="M296 46C296 88 316 102 362 102M412 46V86M542 102C574 102 577 80 577 46" class="lf-b"/><rect x="2.0" y="14" width="128" height="32" rx="16" class="lf-n"/><text x="66" y="35.5" text-anchor="middle" class="lf-nt">Project appraisal</text><rect x="144.0" y="14" width="92" height="32" rx="16" class="lf-n"/><text x="190" y="35.5" text-anchor="middle" class="lf-nt">Sanction</text><rect x="246.0" y="14" width="100" height="32" rx="16" class="lf-n"/><text x="296" y="35.5" text-anchor="middle" class="lf-nt">Disbursed</text><rect x="356.0" y="14" width="112" height="32" rx="16" class="lf-n"/><text x="412" y="35.5" text-anchor="middle" class="lf-nt">Operations</text><rect x="527.0" y="14" width="100" height="32" rx="16" class="lf-r"/><text x="577" y="35.5" text-anchor="middle" class="lf-rt">Repaid ✓</text><rect x="362.0" y="86" width="180" height="32" rx="16" class="lf-s"/><text x="452" y="107.5" text-anchor="middle" class="lf-st">Stress and resolution</text><text x="452" y="138" text-anchor="middle" class="lf-q">bypass, only if stress appears</text></svg><p class="small muted" style="margin:8px 0 0;text-align:center">One agent stays with the rupee from the day it is lent until the day it comes back.</p></div></section>
@@ -817,7 +817,7 @@ function homeView() {
 const DEMO_ID = 'delta.demo', DEMO_PWD = 'DeltaAIx@2026';
 let gateOk = false; try { gateOk = sessionStorage.getItem('deltaGate') === '1'; } catch (e) {}
 function gateView() {
- return `<div class="panel" style="max-width:440px;margin:10px auto"><h1 style="font-size:28px;margin:0 0 6px">Sign in to Delta AIx</h1><p class="small muted" style="margin:0 0 14px">Enter the demo ID and password Delta shared with you.</p>
+ return `<div class="panel" style="max-width:440px;margin:10px auto"><h1 style="font-size:28px;margin:0 0 6px">Sign in to Delta Aix</h1><p class="small muted" style="margin:0 0 14px">Enter the demo ID and password Delta shared with you.</p>
  <form id="gate"><label class="f" for="gid">ID</label><input type="text" id="gid" autocomplete="username" autocapitalize="none" spellcheck="false">
  <label class="f" for="gpw">Password</label><input type="password" id="gpw" autocomplete="current-password">
  <p id="gerr" class="small" style="color:var(--s4);min-height:1.2em;margin:8px 0 0"></p><button class="btn" type="submit" style="margin-top:6px;width:100%">Sign in</button></form>
@@ -1146,7 +1146,7 @@ function docChecklist(c) {
 function mailHTML(c, g) {
  const [to, cc] = MAILTO[g], h = DOCLIST.find(x => x[0] === g)[1], m = missing(c, g), due = new Date(Date.now() + 7 * 864e5).toLocaleDateString('en-IN', {day:'numeric', month:'short', year:'numeric'});
  return `<div class="panel mail"><div class="mrow"><span>To</span><b>${esc(to)}, ${esc(c.name)}</b></div><div class="mrow"><span>Cc</span>${cc.map(esc).join('; ')}</div><div class="mrow"><span>Subject</span><b>${esc(c.name)}: ${m.length} ${esc(h.toLowerCase())} missing, due ${due}</b></div>
- <div class="mbody">Dear ${esc(to.split(',')[0].replace(' of the borrower', ''))},<br><br>Our monitoring of ${esc(c.name)} shows that the following ${esc(h.toLowerCase())} have not been received:<ul>${m.map(([d, k]) => `<li>${esc(d)}${k === 'late' ? ' <b style="color:var(--or)">(overdue)</b>' : ''}</li>`).join('')}</ul>Please share them by ${due}. They can be uploaded to the Delta data room or sent in reply to this email. If any item does not apply, please say so and we will close it.<br><br>Regards,<br>${esc(STAKE[c.id]?.agent || 'Delta asset agent')}, Delta AIx</div>
+ <div class="mbody">Dear ${esc(to.split(',')[0].replace(' of the borrower', ''))},<br><br>Our monitoring of ${esc(c.name)} shows that the following ${esc(h.toLowerCase())} have not been received:<ul>${m.map(([d, k]) => `<li>${esc(d)}${k === 'late' ? ' <b style="color:var(--or)">(overdue)</b>' : ''}</li>`).join('')}</ul>Please share them by ${due}. They can be uploaded to the Delta data room or sent in reply to this email. If any item does not apply, please say so and we will close it.<br><br>Regards,<br>${esc(STAKE[c.id]?.agent || 'Delta asset agent')}, Delta Aix</div>
  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="btn" id="msend" data-g="${g}">Send (demo)</button><button class="btn ghost" id="mclose">Close</button></div><p class="small muted" style="margin:8px 0 0">Demo only: no email leaves this page. In production the agent sends it from the lender's mail system and logs every reply.</p></div>`;
 }
 const hm = d => d.toLocaleTimeString('en-IN', {hour:'2-digit', minute:'2-digit', hour12:false});
@@ -1280,7 +1280,7 @@ function howView() {
    res:['Recovery against exposure','Value added over the best exit route in present value','Provisions the lender can release when the account turns Standard'],
    ex:`Kaveri Agro: about ${money(kb.pv - kpv)} more in present value than the best exit route.`}];
  const li = a => `<ul class="clean small">${a.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
- return `<p class="small" style="margin:0 0 8px"><a href="#lifecycle" style="color:var(--muted)">Loan lifecycle → phase 4: stress and resolution</a></p><h1>Six stages from first warning to result</h1><p class="muted" style="max-width:66ch">Delta AIx puts a dedicated AI agent and its sub-agents on each stressed asset. For every stage below: what happens, what each client receives, and the results they can measure. Examples come from the sample Kaveri Agro case.</p>
+ return `<p class="small" style="margin:0 0 8px"><a href="#lifecycle" style="color:var(--muted)">Loan lifecycle → phase 4: stress and resolution</a></p><h1>Six stages from first warning to result</h1><p class="muted" style="max-width:66ch">Delta Aix puts a dedicated AI agent and its sub-agents on each stressed asset. For every stage below: what happens, what each client receives, and the results they can measure. Examples come from the sample Kaveri Agro case.</p>
  <div class="stg">${st.map((x, i) => `<section class="stage-row"><div class="sh"><span class="sn">${i + 1}</span><div><h2 style="margin:0">${x.h}</h2><div class="small muted">${x.t}</div></div></div>
   <div class="cols"><div><h3>What happens</h3>${li(x.does)}<p class="small muted" style="margin:0">Agents: ${esc(x.who)}. Sign-off: ${esc(x.ok)}.</p></div>
   <div><h3>What you receive</h3>${li(x.gets)}</div>
@@ -1302,7 +1302,7 @@ addEventListener('hashchange', route);
  g('fbopen').onclick = () => { if (scr[S.view]) g('fbs').value = scr[S.view]; g('fberr').textContent = ''; d.showModal ? d.showModal() : d.setAttribute('open', ''); g('fbt').focus(); };
  g('fbclose').onclick = () => d.close();
  g('fbsend').onclick = () => { if (!g('fbt').value.trim()) { g('fberr').textContent = 'Please write your inputs first.'; return; }
-  const a = document.createElement('a'); a.href = `mailto:${TO}?subject=${encodeURIComponent('Delta AIx app: inputs on ' + g('fbs').value)}&body=${encodeURIComponent(text())}`; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove();
+  const a = document.createElement('a'); a.href = `mailto:${TO}?subject=${encodeURIComponent('Delta Aix app: inputs on ' + g('fbs').value)}&body=${encodeURIComponent(text())}`; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove();
   g('fberr').style.color = 'var(--gr)'; g('fberr').textContent = 'Your email app should open with the note ready. If it does not, use Copy text and email it to ' + TO + '.'; };
  g('fbcopy').onclick = async () => { try { await navigator.clipboard.writeText(text()); g('fberr').style.color = 'var(--gr)'; g('fberr').textContent = 'Copied. Paste it into an email to ' + TO + '.'; } catch (e) { g('fberr').textContent = 'Copy is blocked here. Select the text and copy it by hand.'; } };
 })();
