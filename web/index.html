@@ -191,6 +191,12 @@ ul.clean li{margin:3px 0}
 .pipe i.on{background:var(--gr)}
 .pipe span{margin-left:8px}
 @media(max-width:1360px){.brand span{display:none}}
+.raas{margin-top:34px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:center;background:var(--gr);color:#fff;border-radius:16px;padding:26px 28px}
+.raas h2{color:#fff}
+.raasnum{display:flex;flex-direction:column;align-items:center;background:rgba(255,255,255,.14);border-radius:14px;padding:16px 24px}
+.raasnum b{font-size:52px;line-height:1;letter-spacing:-.03em}
+.raasnum span{font-size:14px;font-weight:600}
+@media(max-width:640px){.raas{grid-template-columns:minmax(0,1fr)}}
 .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--muted);margin:4px 0 14px}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 .clock{position:sticky;top:calc(env(safe-area-inset-top,0px) + 62px);z-index:4;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px}
@@ -320,7 +326,7 @@ const CASES = [
 
 const OPT = {
  stepin:{name:'Delta step-in and revival', revival:true, who:'Delta runs the asset for the lender with its agents; promoter control is suspended under the lender mandate.',
-  ms:[[0,'Lender mandate and step-in agreement signed','Bank'],[1,'Agents connected: bank statements (Account Aggregator), GST (GSP), meters','Delta'],[2,'Asset twin built; baseline agreed','Delta'],[4,'Operating plan approved','Bank + Delta'],[6,'Collections routed through lender escrow','Borrower'],[12,'Arrears cleared; account back to Standard','Delta'],[26,'Results review; fees on results','Bank + Delta']]},
+  ms:[[0,'Lender mandate and step-in agreement signed','Bank'],[1,'Agents connected: bank statements (Account Aggregator), GST (GSP), meters','Delta'],[2,'Asset twin built; baseline agreed','Delta'],[4,'Operating plan approved','Bank + Delta'],[6,'Collections routed through lender escrow','Borrower'],[12,'Arrears cleared; account back to Standard','Delta'],[26,'Results review; fee only if results are delivered','Bank + Delta']]},
  restructure:{name:'Restructure with Delta monitoring', revival:true, who:'Lender restructures repayments; Delta agents watch the asset daily and flag slippage.',
   ms:[[0,'Review and restructuring proposal','Bank'],[2,'Revised terms signed','Bank + Borrower'],[3,'Monitoring agents live on account, GST and plant data','Delta'],[6,'Fresh stock audit','Delta'],[12,'Account regularised; back to Standard','Borrower'],[26,'Six-month review','Bank + Delta']]},
  ots:{name:'One-time settlement', revival:false, who:'Promoter pays an agreed lump sum; the lender books the shortfall as a loss.',
@@ -677,6 +683,9 @@ function homeView() {
  <p style="font-size:18px;max-width:58ch">From sanction to repayment, an AI agent babysits each asset for its lenders and investors. When stress shows, it diagnoses, monitors and advises, and when money or a new owner is needed, it finds them.</p>
  <div style="display:flex;gap:10px;flex-wrap:wrap">${S.as ? '<a class="btn" href="#portfolio">Open your portfolio</a>' : '<a class="btn" href="#signin">Sign in</a>'}<a class="btn ghost" href="#lifecycle">See the loan lifecycle</a></div></div>
  <div class="velo" aria-hidden="true"><div class="track2"><i class="token">₹</i></div><div class="tlab">${['Sanction','Disbursed','Operations','Stress','Repaid'].map(x => `<span>${x}</span>`).join('')}</div><p class="small muted" style="margin:18px 0 0">The agent stays with the rupee from the day it is lent until the day it comes back.</p></div></section>
+ <section class="raas"><div><div class="small" style="font-weight:700;opacity:.85">Results as a Service</div><h2 style="font-size:clamp(26px,3.6vw,40px);margin:4px 0 8px;line-height:1.1">We get paid on results, or we get nothing.</h2>
+ <p style="margin:0;max-width:60ch">Delta's fee is a share of the recovery and savings it delivers, measured against a baseline the lender signs before work starts. If the asset does not recover, the lender pays nothing. Our incentive is the same as the lender's, the investor's and the taxpayer's.</p></div>
+ <div class="raasnum"><b>₹0</b><span>fee if there is no result</span></div></section>
  <h2 style="margin-top:36px">What Delta does</h2><div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(15em,1fr));margin-top:6px">${what.map(([h, t], i) => `<div class="kpi"><b style="font-size:18px"><span class="sn" style="display:inline-grid;width:28px;height:28px;font-size:14px;margin-right:8px;vertical-align:2px">${i + 1}</span>${h}</b><p class="small" style="margin:8px 0 0">${t}</p></div>`).join('')}</div>
  <div class="grid2 g21" style="margin-top:30px"><div><h2>Why a rupee must keep moving</h2><p>A rupee stuck in a stressed asset earns nothing, ties up bank capital and in the end is paid for by taxpayers. Indian banks wrote off <b>₹${inr(wo)} Cr ≈ USD ${usd(wo)} Mn</b> between FY17 and FY26, and the government put <b>₹${inr(rc)} Cr ≈ USD ${usd(rc)} Mn</b> into public sector banks between FY17 and FY21 to fill the holes.</p>
  <p>Delta keeps the system efficient and productive by catching stress early, fixing it fast and, when an asset must change hands, moving it to a new owner while it still works. Every day saved is value saved for lenders, workers and the exchequer.</p>
@@ -922,7 +931,7 @@ function resultView(c, r) {
  return `<div class="grid2"><div><div class="small muted">Value added over the best exit route (${esc(OPT[ex.k].name.toLowerCase())})</div>
  <div class="big">${gain > 0 ? '+' : ''}₹${inr(gain)} Cr</div><div style="font-weight:700;color:var(--gr)">≈ USD ${usd(gain)} Mn in present value</div>
  <p>${esc(o.name)} is worth ${money(mine)} today, against ${money(ex.p)} for ${esc(OPT[ex.k].name.toLowerCase())}.</p>
- <div class="panel" style="margin-top:14px"><h3>Results as a Service</h3><p class="small" style="margin:0">Delta is paid mainly on results: a share of the recovery and the savings it delivers, measured against the baseline the lender signed at week 2. Fee levels are shared after an NDA.</p></div></div>
+ <div class="panel" style="margin-top:14px"><h3>Results as a Service</h3><p class="small" style="margin:0"><b>We get paid on results, or we get nothing.</b> Delta's fee is a share of the recovery and savings it delivers, measured against the baseline the lender signed at week 2. No result, no fee. Fee levels are shared after an NDA.</p></div></div>
  <div class="panel"><h2>Week 0 against week 26</h2>
  ${o.revival ? rows.map(([l, a, b, mx, up]) => `<div class="db"><span>${esc(l)}</span><span class="ln"><s style="left:${Math.min(a, b) / mx * 100}%;width:${Math.abs(b - a) / mx * 100}%"></s><b style="left:${a / mx * 100}%;background:var(--s3)"></b><b style="left:${b / mx * 100}%;background:var(--gr)"></b></span><span class="num"><b>${a} → ${b}</b></span></div>`).join('') + `<div class="db"><span>RBI stage</span><span></span><span>${pill(r.stage)} → ${pill(s.stage)}</span></div>`
   : `<p>Recovery of ${money(c.exposure * opt[1] / 100)} expected over ${opt[2]} months. The asset leaves the lender's book; there is nothing to revive.</p>`}
@@ -1080,7 +1089,7 @@ function howView() {
    res:['Utilisation or occupancy against target','No account slipping back to SMA','Cash paid to lenders since the start'],
    ex:`Kaveri Agro: capacity utilisation from ${k.kpi.u0}% to ${ks.u}% by week 26; ${money(ks.paid)} paid to lenders (simulated).`},
   {h:'Results as a Service', t:'Week 26 and every quarter', who:'Finance Agent', ok:'Lender and Delta sign the results statement',
-   does:['Measures the outcome against the baseline signed in the plan.','Calculates the recovery and savings Delta delivered.','Bills fees on results; any equity option is agreed case by case.'],
+   does:['Measures the outcome against the baseline signed in the plan.','Calculates the recovery and savings Delta delivered.','Bills only on results: no result, no fee. Any equity option is agreed case by case.'],
    gets:['Results statement: before and after on every target','Value added over the best exit route','Fee statement (fee levels shared after an NDA)'],
    res:['Recovery against exposure','Value added over the best exit route in present value','Provisions the lender can release when the account turns Standard'],
    ex:`Kaveri Agro: about ${money(kb.pv - kpv)} more in present value than the best exit route.`}];
