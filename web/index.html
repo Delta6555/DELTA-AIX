@@ -692,53 +692,19 @@ function regView() {
  }
  return `<h1>${esc(PN(id))}: ${h}</h1><p class="muted" style="max-width:66ch;margin:8px 0 18px">${esc(OTEXT[id])}</p>${body}`;
 }
-const HERO_SVG = `<svg viewBox="0 0 560 360" role="img" aria-label="The Delta agent watching a lender, a plant, a warehouse and an agri unit, with a rupee moving between them">
- <path d="M0 270 C90 236 170 250 260 240 C360 228 450 246 560 232 L560 300 L0 300Z" fill="var(--grsoft)"/>
- <rect x="0" y="298" width="560" height="62" fill="color-mix(in srgb,var(--gr) 14%,var(--card))"/>
- <line x1="0" y1="298" x2="560" y2="298" stroke="var(--gr)" stroke-width="2"/>
- <g class="flow" stroke="var(--or)" stroke-width="2" fill="none" stroke-dasharray="4 7">
-  <path d="M286 92 L82 158"/><path d="M296 98 L252 186"/><path d="M308 98 L402 200"/><path d="M318 92 L502 190"/>
- </g>
- <g>
-  <rect x="26" y="286" width="112" height="12" fill="var(--soft)" stroke="var(--ink)" stroke-width="1.5"/>
-  <rect x="32" y="276" width="100" height="10" fill="var(--soft)" stroke="var(--ink)" stroke-width="1.5"/>
-  ${[42, 64, 86, 108].map(x => `<rect x="${x}" y="200" width="12" height="76" fill="var(--card)" stroke="var(--ink)" stroke-width="1.5"/>`).join('')}
-  <rect x="30" y="190" width="104" height="10" fill="var(--soft)" stroke="var(--ink)" stroke-width="1.5"/>
-  <path d="M24 190 L82 158 L140 190Z" fill="var(--card)" stroke="var(--ink)" stroke-width="1.5"/>
-  <circle cx="82" cy="178" r="8" fill="var(--gr)"/><text x="82" y="182" text-anchor="middle" class="svgc">₹</text>
- </g>
- <g>
-  <rect x="300" y="138" width="16" height="70" fill="var(--soft)" stroke="var(--ink)" stroke-width="1.5"/>
-  <circle class="smoke" cx="310" cy="124" r="9" fill="var(--muted)" opacity=".18"/><circle class="smoke s2" cx="324" cy="106" r="12" fill="var(--muted)" opacity=".12"/>
-  <path d="M176 214 L176 190 L206 214 L206 190 L236 214 L236 190 L266 214 L266 190 L296 214 L296 190 L326 214 L326 214Z" fill="var(--orsoft)" stroke="var(--ink)" stroke-width="1.5" stroke-linejoin="round"/>
-  <rect x="176" y="214" width="150" height="84" fill="var(--card)" stroke="var(--ink)" stroke-width="1.5"/>
-  ${[190, 222, 254, 286].map(x => `<rect x="${x}" y="228" width="22" height="18" rx="2" fill="color-mix(in srgb,var(--or) 22%,var(--card))" stroke="var(--ink)" stroke-width="1.2"/>`).join('')}
-  <rect x="236" y="258" width="30" height="40" fill="var(--soft)" stroke="var(--ink)" stroke-width="1.5"/>
-  <g transform="translate(182 254)"><rect width="14" height="9" rx="2" fill="var(--ink)"/><circle cx="7" cy="4.5" r="2.5" fill="var(--or)"/></g>
- </g>
- <g>
-  <path d="M346 234 Q402 192 458 234Z" fill="color-mix(in srgb,var(--gr) 30%,var(--card))" stroke="var(--ink)" stroke-width="1.5"/>
-  <rect x="350" y="234" width="104" height="64" fill="var(--card)" stroke="var(--ink)" stroke-width="1.5"/>
-  <rect x="382" y="254" width="40" height="44" fill="var(--soft)" stroke="var(--ink)" stroke-width="1.5"/>
-  ${[262, 272, 282, 292].map(y => `<line x1="382" x2="422" y1="${y}" y2="${y}" stroke="var(--ink)" stroke-width="1" opacity=".4"/>`).join('')}
-  ${[[362, 290], [372, 290], [367, 281]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="6" ry="5" fill="color-mix(in srgb,var(--s1) 55%,var(--card))" stroke="var(--ink)" stroke-width="1"/>`).join('')}
- </g>
- <g>
-  <rect x="470" y="200" width="30" height="98" fill="var(--card)" stroke="var(--ink)" stroke-width="1.5"/><path d="M470 200 Q485 182 500 200Z" fill="var(--orsoft)" stroke="var(--ink)" stroke-width="1.5"/>
-  <rect x="506" y="214" width="30" height="84" fill="var(--card)" stroke="var(--ink)" stroke-width="1.5"/><path d="M506 214 Q521 196 536 214Z" fill="var(--orsoft)" stroke="var(--ink)" stroke-width="1.5"/>
-  ${[222, 244, 266].map(y => `<line x1="470" x2="500" y1="${y}" y2="${y}" stroke="var(--ink)" stroke-width="1" opacity=".35"/>`).join('')}
-  ${[462, 546, 552].map(x => `<path d="M${x} 298 v-12 M${x} 290 q-6 -4 -8 -10 M${x} 290 q6 -4 8 -10" stroke="var(--gr)" stroke-width="2" fill="none" stroke-linecap="round"/>`).join('')}
- </g>
- <g transform="translate(302 70)">
-  <circle class="ring" r="44" fill="none" stroke="var(--or)" stroke-width="2" opacity=".35"/>
-  <circle r="28" fill="var(--or)"/>
-  <path d="M-12 10 L0 -13 L12 10Z" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>
- </g>
- ${[['Bank files', 150, 112], ['ERP', 376, 118], ['Video', 446, 152], ['GST', 196, 150]].map(([t, x, y]) => `<g transform="translate(${x} ${y})"><rect x="-${t.length * 4 + 10}" y="-12" width="${t.length * 8 + 20}" height="22" rx="11" fill="var(--card)" stroke="var(--or)"/><text y="4" text-anchor="middle" class="svgl">${t}</text></g>`).join('')}
- <path id="rpath" d="M110 296 C190 344 360 344 486 300 C380 352 200 352 110 296" fill="none"/>
- <g class="coin"><circle r="12" fill="var(--gr)" stroke="var(--card)" stroke-width="3"/><text y="5" text-anchor="middle" class="svgc" style="font-size:14px">₹</text><animateMotion dur="9s" repeatCount="indefinite" rotate="0"><mpath href="#rpath"/></animateMotion></g>
- ${[['Lender', 82], ['Plant', 251], ['Warehouse', 402], ['Agri unit', 503]].map(([t, x]) => `<text x="${x}" y="322" text-anchor="middle" class="svgn">${t}</text>`).join('')}
-</svg>`;
+const HERO_SVG = `<svg viewBox="0 0 560 380" role="img" aria-label="The Delta agent at the centre, connected to the lender, plant, equity investor, promoter, vendor, government and society, with a rupee moving around them">
+  <ellipse cx="280" cy="190" rx="232" ry="154" fill="var(--grsoft)" opacity=".55"/>
+  <ellipse id="rpath" cx="280" cy="190" rx="214" ry="136" fill="none" stroke="var(--gr)" stroke-width="2" opacity=".5"/>
+  <g class="flow" stroke="var(--or)" stroke-width="2" fill="none" stroke-dasharray="4 7"><path d="M280 54 L280 190"/><path d="M447 105 L280 190"/><path d="M489 220 L280 190"/><path d="M373 313 L280 190"/><path d="M187 313 L280 190"/><path d="M71 220 L280 190"/><path d="M113 105 L280 190"/></g>
+  <g transform="translate(280 54)"><circle r="31" fill="var(--card)" stroke="var(--line)" stroke-width="2"/><path d="M-17 -6 L0 -16 L17 -6Z" fill="var(--grsoft)" stroke="var(--ink)" stroke-width="1.6" fill="none" stroke-linejoin="round" stroke-line/><path d="M-11 -4V9M-4 -4V9M4 -4V9M11 -4V9M-17 13H17M-15 9H15" stroke="var(--ink)" stroke-width="1.6" fill="none" stroke-linejoin="round" stroke-linecap="round"/><circle cy="-9" r="2.2" fill="var(--gr)"/></g><text x="280" y="104" text-anchor="middle" class="svgn">Lender</text><g transform="translate(447 105)"><circle r="31" fill="var(--card)" stroke="var(--line)" stroke-width="2"/><path d="M-17 14V-2L-9 4V-2L-1 4V-2L7 4V-14H13V14Z" fill="var(--orsoft)" stroke="var(--ink)" stroke-width="1.6" fill="none" stroke-linejoin="round" stroke-line/><path d="M-12 8h5M-2 8h5" stroke="var(--ink)" stroke-width="1.6" fill="none" stroke-linejoin="round" stroke-linecap="round"/><circle class="smoke" cx="12" cy="-19" r="3" fill="var(--muted)" opacity=".3"/></g><text x="447" y="155" text-anchor="middle" class="svgn">Plant</text><g transform="translate(489 220)"><circle r="31" fill="var(--card)" stroke="var(--line)" stroke-width="2"/><circle r="14" fill="var(--grsoft)" stroke="var(--ink)" stroke-width="1.6" fill="none" stroke-linejoin="round" stroke-line/><path d="M0 0V-14A14 14 0 0 1 13.3 4.3Z" fill="var(--gr)" stroke="var(--ink)" stroke-width="1.6" stroke-linejoin="round"/></g><text x="489" y="270" text-anchor="middle" class="svgn">Equity</text><g transform="translate(373 313)"><circle r="31" fill="var(--card)" stroke="var(--line)" stroke-width="2"/><circle cy="-8" r="6.5" fill="var(--orsoft)" stroke="var(--ink)" stroke-width="1.6" fill="none" stroke-linejoin="round" stroke-line/><path d="M-13 15C-13 4 -7 0 0 0C7 0 13 4 13 15Z" fill="var(--card)" stroke="var(--ink)" stroke-width="1.6" fill="none" stroke-linejoin="round" stroke-line/><path d="M0 1L-2.5 6L0 13L2.5 6Z" fill="var(--or)" stroke="none"/></g><text x="373" y="363" text-anchor="middle" class="svgn">Promoter</text><g transform="translate(187 313)"><circle r="31" fill="var(--card)" stroke="var(--line)" stroke-width="2"/><path d="M-17 -8H4V8H-17Z" fill="var(--orsoft)" stroke="var(--ink)" stroke-width="1.6" fill="none" stroke-linejoin="round" stroke-line/><path d="M4 -3H11L16 3V8H4Z" fill="var(--card)" stroke="var(--ink)" stroke-width="1.6" fill="none" stroke-linejoin="round" stroke-line/><circle cx="-10" cy="10" r="3.5" fill="var(--card)" stroke="var(--ink)" stroke-width="1.6" fill="none" stroke-linejoin="round" stroke-line/><circle cx="10" cy="10" r="3.5" fill="var(--card)" stroke="var(--ink)" stroke-width="1.6" fill="none" stroke-linejoin="round" stroke-line/></g><text x="187" y="363" text-anchor="middle" class="svgn">Vendor</text><g transform="translate(71 220)"><circle r="31" fill="var(--card)" stroke="var(--line)" stroke-width="2"/><path d="M-10 -4A10 9 0 0 1 10 -4Z" fill="var(--grsoft)" stroke="var(--ink)" stroke-width="1.6" fill="none" stroke-linejoin="round" stroke-line/><path d="M0 -13V-21L6 -19L0 -17" stroke="var(--ink)" stroke-width="1.6" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M-15 -4H15M-11 -4V10M-4 -4V10M4 -4V10M11 -4V10M-17 13H17M-15 10H15" stroke="var(--ink)" stroke-width="1.6" fill="none" stroke-linejoin="round" stroke-linecap="round"/></g><text x="71" y="270" text-anchor="middle" class="svgn">Government</text><g transform="translate(113 105)"><circle r="31" fill="var(--card)" stroke="var(--line)" stroke-width="2"/><circle cx="-10" cy="-5" r="4.5" fill="var(--grsoft)" stroke="var(--ink)" stroke-width="1.6" fill="none" stroke-linejoin="round" stroke-line/><circle cx="10" cy="-5" r="4.5" fill="var(--grsoft)" stroke="var(--ink)" stroke-width="1.6" fill="none" stroke-linejoin="round" stroke-line/><circle cy="-8" r="5.5" fill="var(--orsoft)" stroke="var(--ink)" stroke-width="1.6" fill="none" stroke-linejoin="round" stroke-line/><path d="M-18 12C-18 4 -14 2 -10 2C-7 2 -5 3 -4 5M18 12C18 4 14 2 10 2C7 2 5 3 4 5M-9 14C-9 5 -5 2 0 2C5 2 9 5 9 14Z" fill="var(--card)" stroke="var(--ink)" stroke-width="1.6" fill="none" stroke-linejoin="round" stroke-line/></g><text x="113" y="155" text-anchor="middle" class="svgn">Society</text>
+  <g class="coin"><circle r="11" fill="var(--gr)" stroke="var(--card)" stroke-width="3"/><text y="4.5" text-anchor="middle" class="svgc" style="font-size:13px">₹</text><animateMotion dur="14s" repeatCount="indefinite" rotate="0" path="M280 54 A214 136 0 1 1 279.99 54"/></g>
+  <g transform="translate(280 190)">
+   <circle class="ring" r="46" fill="none" stroke="var(--or)" stroke-width="2" opacity=".35"/>
+   <circle r="34" fill="var(--or)"/>
+   <path d="M-13 11 L0 -14 L13 11Z" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>
+  </g>
+  <text x="280" y="252" text-anchor="middle" class="svgl">Delta agent</text>
+ </svg>`;
 const IC = {
  watch:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
  diagnose:'<circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/><path d="M6.5 10h2l1-2.5 1.5 5 1-2.5h1.5"/>',
