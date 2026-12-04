@@ -1249,39 +1249,39 @@ function afterNew() {
 function howView() {
  const k = CASES.find(x => x.id === 'kaveri'), kr = S.reps.kaveri, kb = best(k), kpv = k.options.filter(o => !OPT[o[0]].revival).map(o => pv(o[1], o[2], k.exposure)).sort((a, b) => b - a)[0], ks = sim(k, kr, 'stepin', 26);
  const st = [
-  {h:'Diagnosis', t:'Week 0 to 2', who:'Diagnosis Agent, Data Agent, Vision Agent', ok:'Credit officer confirms the findings',
+  {h:'Diagnosis', t:'Real time: first report in minutes, refreshed with every new data point', who:'Diagnosis Agent, Data Agent, Vision Agent', ok:'Credit officer confirms the findings',
    does:['Reads the whole file: sanction letter, loan agreement, audited accounts and auditor notes, ROC filings, GST returns, stock statements and audits, bank statements through the Account Aggregator, field photos and meter readings.','Sets the RBI stage from days past due and finds every early warning sign.','Checks every quote word for word against its source document before it is shown.'],
    gets:['Diagnosis report: RBI stage, days past due, risk score out of 100','Each warning sign with its exact quote and document','Likely root causes, next actions for the lender and a list of missing documents'],
-   res:['Time to first report: days rather than weeks of manual review','Warning signs found per file, each traceable to a document','Share of files flagged before they reach SMA-2'],
+   res:['Time to first report: minutes rather than weeks of manual review','Warning signs found per file, each traceable to a document','Share of files flagged before they reach SMA-2'],
    ex:`Kaveri Agro: ${kr.signals.length} warning signs found, ${kr.signals.filter(s => s.sev === 'high').length} serious, stage ${kr.stage}, risk ${kr.risk}/100.`},
-  {h:'Solutions', t:'Week 2 to 3', who:'Strategy Agent, Finance Agent', ok:'Lender\'s credit committee chooses',
+  {h:'Solutions', t:'Real time: every route repriced as the data changes', who:'Strategy Agent, Finance Agent', ok:'Lender\'s credit committee chooses',
    does:['Builds a resolution package from levers matched to the warning signs: debt and working capital restructuring, equity infusion, escrow, video-verified stock, receivables release, operations turnaround, governance review, non-core asset sale.','Prices every route (revival, restructuring, settlement, ARC sale, SARFAESI, IBC) by expected recovery and present value.','Shows how the package moves debt service cover (DSCR) against the 1.20 most lenders ask for.'],
    gets:['Side-by-side comparison of recovery routes in ₹ Cr and USD Mn','Recommended package with DSCR before and after','Fresh money needed, if any'],
    res:['Present value recovered against the best exit route','DSCR after the package','Fresh equity committed by the promoter or investors'],
    ex:`Kaveri Agro: ${esc(OPT[kb.key].name)} worth ${money(kb.pv)} against ${money(kpv)} for the best exit route; DSCR ${DSCR0.kaveri.toFixed(2)} → ${dscr(k).toFixed(2)}.`},
-  {h:'Resolution plan', t:'Week 3 to 4', who:'Resolution Agent', ok:'All lenders sign; promoter accepts',
+  {h:'Resolution plan', t:'Real time: plan drafted the same day; signed at the lenders\' pace', who:'Resolution Agent', ok:'All lenders sign; promoter accepts',
    does:['Turns the chosen route into dated milestones, each with an owner: bank, borrower, investor or Delta.','Drafts the documents: restructuring terms, escrow agreement, step-in mandate, notices.','Sets the baseline that results are measured against.'],
    gets:['Signed plan with milestones, owners and targets','Baseline: days past due, utilisation, collections, DSCR','Each stakeholder sees only its own part'],
    res:['Plan signed within 30 days of the first warning','Every milestone has a named owner and date'],
-   ex:`Kaveri Agro: ${plan(k).length} milestones over 26 weeks; targets include account back to Standard by week 12.`},
-  {h:'Implementation', t:'Week 4 to 12', who:'Asset agent with Monitoring, Finance and Resolution sub-agents', ok:'Lender approves each milestone',
+   ex:`Kaveri Agro: ${plan(k).length} milestones, each tracked live; targets include the account back to Standard.`},
+  {h:'Implementation', t:'Real time: every milestone tracked live', who:'Asset agent with Monitoring, Finance and Resolution sub-agents', ok:'Lender approves each milestone',
    does:['Connects live data: bank feed, GST, power meters, video of stocks and IoT sensors at the plant or warehouse.','Builds the asset twin: a live model of output, stock, cash and debt.','Runs escrow sweeps, sends notices and reminders, and logs every action. Where Delta steps in, its team runs the asset with the agents.'],
-   gets:['Milestone tracker updated daily','Agent activity log of every action','Alerts the same day a milestone slips'],
+   gets:['Milestone tracker updated live','Agent activity log of every action','Instant alerts when a milestone slips'],
    res:['Milestones completed on time','Days past due back to zero','Share of collections routed through the lender'],
-   ex:`Kaveri Agro (step-in): collections through the lender from ${k.coll.c0}% to ${ks.coll}%; account back to Standard by week 12.`},
-  {h:'Follow-up', t:'Week 12 onwards', who:'Monitoring Agent, Diagnosis Agent', ok:'Monthly review with lenders',
-   does:['Watches meters, stock videos, collections, GST filings and covenants every day.','Repeats the full diagnosis every month to catch new warning signs early.','Raises an alert to the right stakeholder the same day anything slips.'],
-   gets:['Weekly dashboard: days past due, utilisation, collections, cash paid to lenders','Monthly re-diagnosis report','Same-day alerts'],
+   ex:`Kaveri Agro (step-in): collections through the lender from ${k.coll.c0}% to ${ks.coll}%; account back to Standard (simulated).`},
+  {h:'Follow-up', t:'Real time: 24 hours a day, 365 days a year', who:'Monitoring Agent, Diagnosis Agent', ok:'Lenders review live, any time',
+   does:['Watches meters, stock videos, collections, GST filings and covenants every day.','Re-runs the full diagnosis whenever new data arrives, to catch new warning signs early.','Alerts the right stakeholder the moment anything slips.'],
+   gets:['Live dashboard: days past due, utilisation, collections, cash paid to lenders','Live re-diagnosis','Instant alerts'],
    res:['Utilisation or occupancy against target','No account slipping back to SMA','Cash paid to lenders since the start'],
-   ex:`Kaveri Agro: capacity utilisation from ${k.kpi.u0}% to ${ks.u}% by week 26; ${money(ks.paid)} paid to lenders (simulated).`},
-  {h:'Results as a Service', t:'Week 26 and every quarter', who:'Finance Agent', ok:'Lender and Delta sign the results statement',
+   ex:`Kaveri Agro: capacity utilisation from ${k.kpi.u0}% to ${ks.u}%; ${money(ks.paid)} paid to lenders (simulated).`},
+  {h:'Results as a Service', t:'Real time: live results, with a signed statement each quarter', who:'Finance Agent', ok:'Lender and Delta sign the results statement',
    does:['Measures the outcome against the baseline signed in the plan.','Calculates the recovery and savings Delta delivered.','Bills only on results: no result, no fee. Any equity option is agreed case by case.'],
    gets:['Results statement: before and after on every target','Value added over the best exit route','Fee statement (fee levels shared after an NDA)'],
    res:['Recovery against exposure','Value added over the best exit route in present value','Provisions the lender can release when the account turns Standard'],
    ex:`Kaveri Agro: about ${money(kb.pv - kpv)} more in present value than the best exit route.`}];
  const li = a => `<ul class="clean small">${a.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
- return `<p class="small" style="margin:0 0 8px"><a href="#lifecycle" style="color:var(--muted)">Loan lifecycle → phase 4: stress and resolution</a></p><h1>Six stages from first warning to result</h1><p class="muted" style="max-width:66ch">Delta Si.x puts a dedicated SI agent and its sub-agents on each stressed asset. For every stage below: what happens, what each client receives, and the results they can measure. Examples come from the sample Kaveri Agro case.</p>
- <div class="stg">${st.map((x, i) => `<section class="stage-row"><div class="sh"><span class="sn">${i + 1}</span><div><h2 style="margin:0">${x.h}</h2><div class="small muted">${x.t}</div></div></div>
+ return `<p class="small" style="margin:0 0 8px"><a href="#lifecycle" style="color:var(--muted)">Loan lifecycle → phase 5: stress and resolution</a></p><h1>Six stages from first warning to result</h1><p class="muted" style="max-width:66ch">Delta Si.x puts a dedicated SI agent and its sub-agents on each stressed asset. For every stage below: what happens, what each client receives, and the results they can measure. Examples come from the sample Kaveri Agro case.</p>
+ <div class="stg">${st.map((x, i) => `<section class="stage-row"><div class="sh"><span class="sn">${i + 1}</span><div><h2 style="margin:0">${x.h}</h2><div class="small" style="margin-top:2px"><b class="okc">● Real time</b><span class="muted" style="display:block">${x.t.replace(/^Real time: (.)/, (m, c) => c.toUpperCase())}</span></div></div></div>
   <div class="cols"><div><h3>What happens</h3>${li(x.does)}<p class="small muted" style="margin:0">Agents: ${esc(x.who)}. Sign-off: ${esc(x.ok)}.</p></div>
   <div><h3>What you receive</h3>${li(x.gets)}</div>
   <div class="resbox"><h3>Results you can measure</h3>${li(x.res)}<p class="small ex">${x.ex}</p></div></div></section>`).join('')}</div>
