@@ -165,6 +165,10 @@ ul.clean li{margin:3px 0}
 .btn.sm{padding:5px 12px;min-height:32px;font-size:13px}
 .mail{margin-top:14px;border-color:var(--or)}.mrow{display:grid;grid-template-columns:70px 1fr;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}.mrow span{color:var(--muted)}
 .mbody{margin-top:10px;font-size:14px;line-height:1.55}.mbody ul{margin:6px 0 8px;padding-left:20px}
+.npap{margin-top:16px;border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+.npay{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.npay>div{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--s4) var(--r),var(--card));border:2px solid transparent}
+.npay>div .pc{font-size:24px;color:var(--s4)}.npay>div.now{border-color:var(--s4)}.npay>div.past{opacity:.55}
 .sband{display:grid;grid-template-columns:minmax(200px,260px) 1fr;gap:16px;margin-top:18px;border:2px solid var(--hc);border-radius:14px;padding:14px 16px;background:color-mix(in srgb,var(--hc) 7%,var(--card))}
 .sbig{display:flex;flex-direction:column;gap:2px}.sbig b{font-size:46px;line-height:1.05;color:var(--hc);font-weight:800}
 @media(max-width:700px){.sband{grid-template-columns:1fr}}
@@ -311,12 +315,23 @@ const ease = t => 1 - (1 - clamp(t)) ** 2;
 const stageOf = d => d == null || d <= 0 ? 'Standard' : d <= 30 ? 'SMA-0' : d <= 60 ? 'SMA-1' : d <= 90 ? 'SMA-2' : 'NPA';
 const pill = st => `<span class="pill" style="background:${SCOL[st]}">${st}</span>`;
 /* Five-colour warning scale (CSB): green all OK, yellow watch list, blue close to stress, orange stressed (SMA), red NPA */
-const HL = [['Green','All OK','var(--s0)'],['Yellow','Watch list','var(--h1)'],['Blue','Close to stress','var(--h2)'],['Orange','Stressed, SMA-0 / SMA-1 / SMA-2','var(--s2)'],['Red','NPA','var(--s4)']];
+const HL = [['Green','All OK','var(--s0)'],['Yellow','Watch list','var(--h1)'],['Blue','Close to stress','var(--h2)'],['Orange','Stressed, SMA-0 / SMA-1 / SMA-2','var(--s2)'],['Red','NPA, Year 1 to 4 for provisioning','var(--s4)']];
+/* NPA ageing and bank provisioning (RBI IRACP norms, secured portion; unsecured doubtful portion is 100%) */
+const NPAY = [['NPA Year 1','Substandard',15,'first 12 months as NPA'],['NPA Year 2','Doubtful D1',25,'12 to 24 months'],['NPA Year 3','Doubtful D2',40,'24 to 36 months'],['NPA Year 4','Doubtful D2',40,'36 to 48 months'],['Year 5 on','Doubtful D3',100,'after 48 months']];
+const npaYear = dpd => dpd > 90 ? Math.min(4, Math.floor((dpd - 90) / 365)) : -1;
+function npaPanel(c, amt) {
+ const r = S.reps[c.id], y = npaYear(r.dpd ?? 0); if (y < 0) return '';
+ const a = amt ?? c.exposure, start = new Date(2026, 9, 31 - (r.dpd - 90));
+ return `<div class="npap"><h3 style="margin:0 0 4px">NPA ageing and bank provisioning</h3><p class="small muted" style="margin:0 0 10px">NPA for ${r.dpd - 90} days, so in ${NPAY[y][0]}. Provision the lender must hold on ₹${inr(a)} Cr, if nothing is resolved. Rates are RBI's current norms for the secured part; the unsecured part of a doubtful loan needs 100%.</p>
+ <div class="npay">${NPAY.map(([n, cl, pc, w], i) => { const d = new Date(start); d.setFullYear(d.getFullYear() + i); const v = a * pc / 100;
+  return `<div class="${i === y ? 'now' : i < y ? 'past' : ''}" style="--r:${6 + i * 8}%"><span class="small"><b>${n}</b>${i === y ? ' · now' : ''}</span><span class="small muted">${cl} · ${w}</span><b class="pc">${pc}%</b><span class="small">₹${inr(v)} Cr ≈ USD ${usd(v)} Mn</span><span class="small muted">from ${d.toLocaleDateString('en-IN', {month:'short', year:'numeric'})}</span></div>`; }).join('')}</div>
+ <p class="small" style="margin:10px 0 0"><b>Cost of waiting:</b> every year unresolved moves the account one step to the right. Delta's job is to resolve it before the next step.</p></div>`;
+}
 function health(c) {
  const r = S.reps[c.id], n = r.signals.length, hi = r.signals.filter(x => x.sev === 'high').length;
  const k = r.stage === 'NPA' ? 4 : r.stage !== 'Standard' ? 3 : hi || n >= 3 ? 2 : n ? 1 : 0;
  const days = k >= 3 ? r.dpd : k === 2 ? Math.max(10, 45 - 6 * n) : k === 1 ? Math.max(45, 120 - 15 * n) : null;
- return {k, col: HL[k][0], name: k === 3 ? `Stressed (${r.stage})` : HL[k][1], v: HL[k][2], days, inStress: k >= 3,
+ return {k, col: HL[k][0], name: k === 3 ? `Stressed (${r.stage})` : k === 4 ? `${NPAY[npaYear(r.dpd)][0]}, ${NPAY[npaYear(r.dpd)][1]}` : HL[k][1], v: HL[k][2], days, inStress: k >= 3,
   dtext: k >= 3 ? `In stress for ${days} days` : k ? `About ${days} days to stress` : 'No stress expected in 180 days'};
 }
 const hpill = c => { const h = health(c); return `<span class="pill" style="background:${h.v};${h.k === 1 ? 'color:#2a2300' : ''}">${h.col}: ${h.name}</span>`; };
@@ -833,6 +848,7 @@ function caseView() {
  ${NCLT[c.id] && role() !== 'promoter' ? `<div class="nclt"><b>Before the NCLT:</b> ${esc(NCLT[c.id].no)}, ${esc(NCLT[c.id].sec)} by ${esc(NCLT[c.id].by)}. ${esc(NCLT[c.id].status)}. Next hearing ${esc(NCLT[c.id].next)}.</div>` : ''}
  ${role() === 'delta' || role() === 'lender' ? `<p style="margin:12px 0 0"><a class="btn ghost" href="#${c.id}-room">Investor room: dashboard and shortlist</a></p>` : ''}
  ${lifeStrip(c)}
+ ${role() === 'promoter' ? '' : npaPanel(c, ['lender','investor'].includes(role()) ? myAmt(c, S.as) : c.exposure)}
  ${escTrail(c)}
  ${partiesHTML(c)}
  <div class="steps" role="tablist">${STEPS.map((s, i) => `<button class="step ${i === S.step ? 'on' : i < S.step ? 'done' : ''}" data-step="${i}" role="tab" aria-selected="${i === S.step}" ${sees().steps.includes(i) ? '' : 'disabled title="Not shared with your role"'}><span class="dot">${sees().steps.includes(i) ? i + 1 : '–'}</span><span class="lb">${s}</span></button>`).join('')}</div>
@@ -1118,6 +1134,7 @@ function newView() {
  return `<div class="casehead"><div><h1>Live data feed</h1><p class="muted" style="max-width:66ch;margin:8px 0 0">The asset is the core of the story, so its agent watches it 24 hours a day, 365 days a year. Video and images are read every day, data is pulled from the company's ERP, bank and GST, and every new PDF is read on arrival.</p></div>
  <label class="unitbar" style="margin:0"><span class="small"><b>Asset</b></span><select id="feedasset">${list.map(x => `<option value="${x.id}" ${x.id === c.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label></div>
  ${stressBand(c)}
+ ${npaPanel(c)}
  <div class="grid2 g21" style="margin-top:18px"><div><h2>${src.length} sources in five data banks feeding <span class="agt" style="font-size:15px;vertical-align:3px">${STAKE[c.id].agent}</span></h2>
  ${[['bank','Bank files','What the lenders hold'],['co','Company files','What the borrower keeps and publishes'],['stat','Statutory filings','GST, ROC, income tax and TDS, pulled from the government systems'],['ops','Company ERP and operations','What is happening at the asset right now'],['misc','Miscellaneous','Courts, credit bureaus, insurance, licences and the news']].map(([g, h3, sub]) => `<h3 style="margin:16px 0 2px">${h3}</h3><p class="small muted" style="margin:0 0 8px">${sub}</p><div class="srcs">${src.filter(x => x.g === g).map(x => `<div class="src ${x.bad ? 'bad' : ''}"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(x.n)}</b><span class="live">${esc(x.ev)}</span></div><span class="small muted">${esc(x.f)}</span><span class="small" style="margin-top:4px"><b>Today:</b> ${esc(x.val)}</span></div>`).join('')}</div>`).join('')}</div>
  <div class="panel"><h2 style="display:flex;align-items:center;gap:8px"><i class="pulse"></i>Agent activity today</h2><div id="fstream">${feedEvents(c).map(([d, x]) => evRow(d, x)).join('')}</div><p class="small muted">Times in your local time. Readings are sample data for the demo.</p></div></div>
