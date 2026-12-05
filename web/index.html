@@ -318,7 +318,7 @@ footer{border-top:1px solid var(--line);padding-block:20px;font-size:14px;color:
 <body>
 <header class="top"><div class="wrap">
  <a class="brand" href="#home"><img src="delta_logo.png" alt="Delta"><b>Delta Si.x</b><span>Stressed Asset Desk</span></a>
- <nav><a href="#home" id="nav-home">Home</a><a href="#rules" id="nav-rules">RBI &amp; CAG</a><a href="#portfolio" id="nav-pf">Portfolio</a><a href="#new" id="nav-new">Live data feed</a><a href="#lifecycle" id="nav-life">Loan lifecycle</a><a href="#how" id="nav-how">How it works</a></nav>
+ <nav><a href="#home" id="nav-home">Home</a><a href="#agents" id="nav-agents">SI agents</a><a href="#rules" id="nav-rules">RBI &amp; CAG</a><a href="#portfolio" id="nav-pf">Portfolio</a><a href="#new" id="nav-new">Live data feed</a><a href="#lifecycle" id="nav-life">Loan lifecycle</a><a href="#how" id="nav-how">How it works</a></nav>
  <span class="asw small" id="who"></span>
 </div></header>
 <div class="demo"><div class="wrap"><b>Demo.</b> Every company, person and figure here is made up for illustration. No real borrower data. Not a credit decision.</div></div>
@@ -728,6 +728,8 @@ function route() {
  document.getElementById('nav-new').hidden = !S.as;
  document.getElementById('nav-home').className = h === 'home' ? 'on' : '';
  document.getElementById('nav-rules').className = h === 'rules' ? 'on' : '';
+ document.getElementById('nav-agents').className = h === 'agents' ? 'on' : '';
+ if (h === 'agents') { S.view = 'agents'; ['nav-pf','nav-new','nav-how','nav-life'].forEach(i => document.getElementById(i).className = ''); render(); window.scrollTo(0, 0); return; }
  if (h === 'rules') { S.view = 'rules'; ['nav-pf','nav-new','nav-how','nav-life'].forEach(i => document.getElementById(i).className = ''); render(); window.scrollTo(0, 0); return; }
  if (h === 'home') { S.view = 'home'; ['nav-pf','nav-new','nav-how','nav-life'].forEach(i => document.getElementById(i).className = ''); render(); window.scrollTo(0, 0); return; }
  if (!S.as) { S.view = ['how','lifecycle'].includes(h) ? h : 'login'; ['nav-pf','nav-new'].forEach(i => document.getElementById(i).className = ''); document.getElementById('nav-how').className = S.view === 'how' ? 'on' : ''; document.getElementById('nav-life').className = S.view === 'lifecycle' ? 'on' : ''; render(); window.scrollTo(0, 0); return; }
@@ -746,7 +748,7 @@ function route() {
  render(); window.scrollTo(0, 0);
 }
 function render() {
- app.innerHTML = S.view === 'rules' ? rulesView() : S.view === 'room' ? roomView() : S.view === 'prospect' ? prospectHome() : S.view === 'home' ? homeView() : S.view === 'login' ? loginView() : S.view === 'case' ? caseView() : S.view === 'new' ? newView() : S.view === 'how' ? howView() : S.view === 'lifecycle' ? lifeView() : S.view === 'reg' ? regView() : portfolioView();
+ app.innerHTML = S.view === 'agents' ? agentsView() : S.view === 'rules' ? rulesView() : S.view === 'room' ? roomView() : S.view === 'prospect' ? prospectHome() : S.view === 'home' ? homeView() : S.view === 'login' ? loginView() : S.view === 'case' ? caseView() : S.view === 'new' ? newView() : S.view === 'how' ? howView() : S.view === 'lifecycle' ? lifeView() : S.view === 'reg' ? regView() : portfolioView();
  if (S.view === 'case') afterCase();
  if (S.view === 'new') afterNew();
  const us = document.getElementById('unit'); if (us) us.onchange = () => { S.unit = us.value; render(); };
@@ -848,8 +850,6 @@ function homeView() {
  <p style="margin:0;max-width:60ch">Delta's fee is a share of the recovery and savings it delivers, measured against a baseline the lender signs before work starts. If the asset does not recover, the lender pays nothing. Our incentive is the same as the lender's, the investor's and the taxpayer's.</p></div>
  <div class="raasnum"><b>₹0</b><span>fee if there is no result</span></div></section>
  <h2 style="margin-top:36px">What Delta does</h2><div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(15em,1fr));margin-top:6px">${what.map(([h, t], i) => `<div class="kpi">${icon(['watch','diagnose','advise','experts','unlock'][i])}<b style="font-size:18px"><span class="muted" style="font-weight:700;margin-right:6px">${i + 1}</span>${h}</b><p class="small" style="margin:8px 0 0">${t}</p></div>`).join('')}</div>
- <h2 style="margin-top:36px" id="agents">The Delta Si.x agentic organisation</h2><p class="muted" style="margin-top:-6px;max-width:74ch">An organisation of SI agents that works 24/7: it monitors, learns and advises, based only on facts and authentic data. Each core task has its own agent, and each agent runs specialist sub-agents. Ecosystem players feed data in at the top, and receive advice, alerts and reports at the bottom.</p>
- <div class="orgwrap"><div class="orgin">${ORG_SVG}</div></div><p class="small muted" style="margin:8px 0 0">The Trainer Agent learns from every case, so every agent gets sharper. A Delta reviewer approves each new version before it touches a live file.</p>
  <h2 style="margin-top:36px" id="services">Services</h2><div class="svcnote">${icon('plan', 'ic sm')}<p style="margin:0"><b>Every service across the lifecycle is customised per account, and per bank, cluster and branch.</b> Services are offered on requirement, once Delta has understood where the account stands in its lifecycle and what its issues are.</p></div>
  <div class="svclife">${[['Project appraisal','#7b3fb5'],['Sanction','#1f6fd1'],['Disbursement','#0f8b8d'],['Operations','#b8860b'],['Stress and resolution','#d9650f'],['Recovery and exit','#c62828'],['Repaid','#3f8a1f']].map(([t, c]) => `<span style="background:${c}">${t}</span>`).join('')}</div>
  <div class="panel" style="margin-top:16px"><div style="display:flex;gap:12px;align-items:center">${icon('experts')}<div><h3 style="margin:0">Experts</h3><div class="small muted">Fractional or full time, deployed to the account as its needs demand</div></div></div>
@@ -1333,6 +1333,10 @@ const FIT = [
  ['RBI SMA and NPA language built in','Stages, CRILC-style reporting, NPA ageing and provisioning follow RBI\'s stressed assets framework and IRACP norms.','alert'],
  ['Model risk ready','Agents are trained and tested on sealed exams, versioned and approved before use, in line with RBI\'s draft model risk guidance.','gear'],
  ['Data protection and security','Built for RBI\'s IT outsourcing directions, the DPDP Act and CERT-In rules; deployable in Delta Cloud, a dedicated cloud or on premises.','lock']];
+function agentsView() {
+ return `<h1>The Delta Si.x agentic organisation</h1><p class="muted" style="max-width:74ch">An organisation of SI agents that works 24/7: it monitors, learns and advises, based only on facts and authentic data. Each core task has its own agent, and each agent runs specialist sub-agents. Ecosystem players feed data in at the top, and receive advice, alerts and reports at the bottom.</p>
+ <div class="orgwrap"><div class="orgin">${ORG_SVG}</div></div><p class="small muted" style="margin:8px 0 0">The Trainer Agent learns from every case, so every agent gets sharper. A Delta reviewer approves each new version before it touches a live file.</p>`;
+}
 function rulesView() {
  const card = ([n, u, d, k]) => `<div class="src srci">${icon(k, 'ic sm')}<div><b><a href="${u}" target="_blank" rel="noopener" style="color:inherit">${esc(n)}</a></b><span class="small muted" style="display:block">${esc(d)}</span></div></div>`;
  return `<h1>RBI &amp; CAG: rules for banks and FIs, and the latest on SI</h1><p class="muted" style="max-width:70ch">Who regulates and audits banks and financial institutions in India, the rules Delta Si.x is built around, and what regulators now say about using super intelligence (SI) and AI in banking. Status as of 4 December 2026; always check the regulator's own website before relying on it.</p>
